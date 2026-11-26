@@ -7,6 +7,19 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class UserFollowSchema extends BaseModel {
+  static $columns = ['createdAt', 'followerId', 'followingId', 'id'] as const
+  $columns = UserFollowSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare followerId: number
+  @column()
+  declare followingId: number
+  @column({ isPrimary: true })
+  declare id: number
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['avatarUrl', 'bio', 'birthDate', 'createdAt', 'displayName', 'email', 'id', 'password', 'phoneNumber', 'role', 'updatedAt', 'username'] as const
   $columns = UserSchema.$columns
@@ -34,6 +47,19 @@ export class UserSchema extends BaseModel {
   declare updatedAt: DateTime | null
   @column()
   declare username: string
+}
+
+export class VideoLikeSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'userId', 'videoId'] as const
+  $columns = VideoLikeSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare userId: number
+  @column()
+  declare videoId: number
 }
 
 export class VideoSchema extends BaseModel {

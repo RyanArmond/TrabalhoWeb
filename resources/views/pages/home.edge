@@ -1,6 +1,8 @@
 @layouts.app({ title: 'Para Você' })
   <div class="flex flex-col h-full w-full overflow-y-scroll snap-y snap-mandatory items-center scroll-smooth">
     @each(video in videos)
+      @let(isLiked = auth.user && video.likedBy && video.likedBy.some((u) => u.id === auth.user.id))
+      @let(likesCount = video.likedBy ? video.likedBy.length : 0)
       <div class="h-full w-full snap-start snap-always shrink-0 flex justify-center items-center py-2 px-4">
         <div class="relative max-h-full max-w-[820px] rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center">
           @if(video.url)
@@ -9,7 +11,8 @@
               controls
               loop
               playsinline
-              class="max-h-[calc(100vh-120px)] max-w-full block rounded-2xl"
+              preload="metadata"
+              class="feed-video max-h-[calc(100vh-120px)] max-w-full block rounded-2xl"
             >
               Seu navegador não suporta este vídeo.
             </video>
@@ -21,36 +24,58 @@
           @end
 
           <div class="absolute right-3 bottom-24 flex flex-col items-center gap-3 text-white z-20">
+            @if(auth.isAuthenticated)
+              <form action="{{ route('videos.like', { id: video.id }) }}" method="POST">
+                {{ csrfField() }}
+                <button
+                  type="submit"
+                  title="{{ isLiked ? 'Remover curtida' : 'Curtir vídeo' }}"
+                  class="p-3 {{ isLiked ? 'bg-purple-700 text-white' : 'bg-zinc-900/75 hover:bg-purple-700 text-white' }} rounded-full transition shadow-lg backdrop-blur-md flex flex-col items-center text-xs cursor-pointer"
+                >
+                  @svg('lucide:heart', { width: 20, height: 20, class: isLiked ? 'fill-current' : '' })
+                  <span class="text-[10px] mt-1 font-semibold">{{ likesCount }}</span>
+                </button>
+              </form>
+            @else
+              <a
+                href="{{ route('session.create') }}"
+                title="Entre para curtir"
+                class="p-3 bg-zinc-900/75 hover:bg-purple-700 rounded-full transition shadow-lg backdrop-blur-md flex flex-col items-center text-xs"
+              >
+                @svg('lucide:heart', { width: 20, height: 20 })
+                <span class="text-[10px] mt-1 font-semibold">{{ likesCount }}</span>
+              </a>
+            @end
+
             <a
               href="{{ route('videos.show', { id: video.id }) }}"
-              title="Ver detalhes do produto"
+              title="Detalhar vídeo"
               class="p-3 bg-zinc-900/75 hover:bg-purple-700 rounded-full transition shadow-lg backdrop-blur-md flex flex-col items-center text-xs"
             >
               @svg('lucide:shopping-bag', { width: 20, height: 20 })
-              <span class="text-[10px] mt-1 font-semibold">Detalhes</span>
-            </a>
-
-            <a
-              href="{{ route('videos.create') }}"
-              title="Postar novo vídeo"
-              class="p-3 bg-zinc-900/75 hover:bg-purple-700 rounded-full transition shadow-lg backdrop-blur-md flex flex-col items-center text-xs"
-            >
-              @svg('lucide:plus', { width: 20, height: 20 })
-              <span class="text-[10px] mt-1 font-semibold">Postar</span>
+              <span class="text-[10px] mt-1 font-semibold">Detalhar</span>
             </a>
           </div>
 
           <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent text-white z-10 pointer-events-none">
             <div class="flex items-center gap-3 mb-1.5 pointer-events-auto">
-              @if(video.user && video.user.avatarUrl)
-                <img
-                  src="{{ video.user.avatarUrl }}"
-                  alt="Foto do Usuário"
-                  class="w-10 h-10 rounded-full object-cover border-2 border-purple-500 shadow-md shrink-0"
-                />
+              @if(video.user)
+                <a href="{{ route('users.show', { id: video.user.id }) }}" class="shrink-0">
+                  @if(video.user.avatarUrl)
+                    <img
+                      src="{{ video.user.avatarUrl }}"
+                      alt="Foto do Usuário"
+                      class="w-10 h-10 rounded-full object-cover border-2 border-purple-500 shadow-md"
+                    />
+                  @else
+                    <div class="w-10 h-10 rounded-full bg-purple-700 border-2 border-purple-400 flex items-center justify-center font-extrabold text-white text-sm uppercase shadow-md">
+                      {{ video.user.username ? video.user.username.charAt(0) : 'U' }}
+                    </div>
+                  @end
+                </a>
               @else
                 <div class="w-10 h-10 rounded-full bg-purple-700 border-2 border-purple-400 flex items-center justify-center font-extrabold text-white text-sm uppercase shadow-md shrink-0">
-                  {{ video.user && video.user.username ? video.user.username.charAt(0) : 'U' }}
+                  U
                 </div>
               @end
 
@@ -59,9 +84,9 @@
                   {{ video.title }}
                 </h2>
                 @if(video.user && video.user.username)
-                  <p class="text-xs text-purple-300 font-semibold drop-shadow flex items-center">
+                  <a href="{{ route('users.show', { id: video.user.id }) }}" class="text-xs text-purple-300 hover:underline font-semibold drop-shadow flex items-center">
                     <span>@</span><span>{{ video.user.username }}</span>
-                  </p>
+                  </a>
                 @end
               </div>
             </div>
@@ -85,4 +110,21 @@
       </div>
     @end
   </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const videos = document.querySelectorAll('.feed-video')
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting && !entry.target.paused) {
+              entry.target.pause()
+            }
+          })
+        },
+        { threshold: 0.6 }
+      )
+      videos.forEach((video) => observer.observe(video))
+    })
+  </script>
 @end

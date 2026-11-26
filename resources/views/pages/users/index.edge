@@ -9,7 +9,7 @@
         <div
           class="p-3 bg-white dark:bg-zinc-800 rounded-lg shadow-sm border border-zinc-200 dark:border-zinc-700 text-zinc-900 hover:text-purple-700 dark:text-zinc-100 dark:hover:text-purple-500 transition-transform duration-300 hover:scale-105 hover:shadow-lg"
         >
-          <a href="{{ route('users.index') }}" class="flex items-center gap-2">
+          <a href="{{ route('users.show', { id: user.id }) }}" class="flex items-center gap-2">
             @if(user.avatarUrl)
               <img src="{{ user.avatarUrl }}" alt="User Profile Pic" width="30" height="30" class="rounded-full object-cover" />
             @else

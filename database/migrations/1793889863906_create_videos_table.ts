@@ -16,8 +16,9 @@ export default class extends BaseSchema {
         .inTable('users')
         .onDelete('CASCADE')
         .nullable()
+        .index()
 
-      table.timestamp('created_at').notNullable()
+      table.timestamp('created_at').notNullable().index()
       table.timestamp('updated_at').nullable()
     })
   }

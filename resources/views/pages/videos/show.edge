@@ -1,30 +1,66 @@
 @layouts.app({ title: video.title + ' - Detalhes' })
+  @let(isLiked = auth.user && video.likedBy && video.likedBy.some((u) => u.id === auth.user.id))
+  @let(likesCount = video.likedBy ? video.likedBy.length : 0)
   <div class="flex flex-col w-full max-w-3xl mx-auto p-12 gap-6 overflow-y-auto h-full">
-    <div class="flex items-center gap-4">
-      @if(video.user && video.user.avatarUrl)
-        <img
-          src="{{ video.user.avatarUrl }}"
-          alt="Avatar"
-          class="w-12 h-12 rounded-full object-cover border-2 border-purple-500 shadow-md shrink-0"
-        />
-      @else
-        <div class="w-12 h-12 rounded-full bg-purple-700 border-2 border-purple-400 flex items-center justify-center font-bold text-white text-base uppercase shadow-md shrink-0">
-          {{ video.user && video.user.username ? video.user.username.charAt(0) : 'U' }}
-        </div>
-      @end
+    <div class="flex items-center justify-between gap-4 flex-wrap">
+      <div class="flex items-center gap-4">
+        @if(video.user)
+          <a href="{{ route('users.show', { id: video.user.id }) }}" class="shrink-0">
+            @if(video.user.avatarUrl)
+              <img
+                src="{{ video.user.avatarUrl }}"
+                alt="Avatar"
+                class="w-12 h-12 rounded-full object-cover border-2 border-purple-500 shadow-md"
+              />
+            @else
+              <div class="w-12 h-12 rounded-full bg-purple-700 border-2 border-purple-400 flex items-center justify-center font-bold text-white text-base uppercase shadow-md">
+                {{ video.user.username ? video.user.username.charAt(0) : 'U' }}
+              </div>
+            @end
+          </a>
+        @else
+          <div class="w-12 h-12 rounded-full bg-purple-700 border-2 border-purple-400 flex items-center justify-center font-bold text-white text-base uppercase shadow-md shrink-0">
+            U
+          </div>
+        @end
 
-      <div class="min-w-0">
-        <h1 class="text-3xl font-bold">{{ video.title }}</h1>
-        <div class="text-sm text-zinc-500 dark:text-zinc-400">
-          <span>
-            Enviado por:
-            <strong>{{ video.user ? (video.user.displayName || video.user.username || video.user.email) : 'Anônimo' }}</strong>
-          </span>
-          @if(video.createdAt)
-            <span> • Postado em: {{ video.createdAt.toFormat('dd/MM/yyyy HH:mm') }}</span>
-          @end
+        <div class="min-w-0">
+          <h1 class="text-3xl font-bold">{{ video.title }}</h1>
+          <div class="text-sm text-zinc-500 dark:text-zinc-400">
+            <span>
+              Enviado por:
+              @if(video.user)
+                <a href="{{ route('users.show', { id: video.user.id }) }}" class="font-bold text-purple-700 dark:text-purple-400 hover:underline">
+                  {{ video.user.displayName || video.user.username }}
+                </a>
+              @else
+                <strong>Anônimo</strong>
+              @end
+            </span>
+            @if(video.createdAt)
+              <span> • Postado em: {{ video.createdAt.toFormat('dd/MM/yyyy HH:mm') }}</span>
+            @end
+          </div>
         </div>
       </div>
+
+      @if(auth.isAuthenticated)
+        <form action="{{ route('videos.like', { id: video.id }) }}" method="POST">
+          {{ csrfField() }}
+          <button
+            type="submit"
+            class="btn-purple gap-2 cursor-pointer {{ isLiked ? 'bg-purple-800 ring-2 ring-purple-400' : '' }}"
+          >
+            @svg('lucide:heart', { width: 18, height: 18, class: isLiked ? 'fill-current' : '' })
+            <span>{{ isLiked ? 'Curtido' : 'Curtir' }} ({{ likesCount }})</span>
+          </button>
+        </form>
+      @else
+        <a href="{{ route('session.create') }}" class="btn-purple gap-2">
+          @svg('lucide:heart', { width: 18, height: 18 })
+          <span>Curtir ({{ likesCount }})</span>
+        </a>
+      @end
     </div>
 
     <hr class="border border-zinc-300 dark:border-zinc-700" />
@@ -49,16 +85,18 @@
 
       <a href="{{ route('home') }}" class="btn-purple">Ver no Para Você</a>
 
-      <form
-        action="{{ route('videos.destroy', { id: video.id }) }}?_method=DELETE"
-        method="POST"
-        onsubmit="return confirm('Tem certeza que deseja apagar este vídeo?');"
-      >
-        {{ csrfField() }}
-        <button type="submit" class="btn-purple bg-red-600 hover:bg-red-700 cursor-pointer">
-          Excluir Vídeo
-        </button>
-      </form>
+      @if(auth.user && (auth.user.id === video.userId || auth.user.role === 'admin'))
+        <form
+          action="{{ route('videos.destroy', { id: video.id }) }}?_method=DELETE"
+          method="POST"
+          onsubmit="return confirm('Tem certeza que deseja apagar este vídeo?');"
+        >
+          {{ csrfField() }}
+          <button type="submit" class="btn-purple bg-red-600 hover:bg-red-700 cursor-pointer">
+            Excluir Vídeo
+          </button>
+        </form>
+      @end
     </div>
   </div>
 @end

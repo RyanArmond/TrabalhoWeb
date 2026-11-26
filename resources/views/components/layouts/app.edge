@@ -114,6 +114,17 @@
               })
               <span x-show="sidebarOpen" class="truncate font-bold">Explorar</span>
             </a>
+            <a
+              href="{{ route('users.profile') }}"
+              class="flex items-center gap-3 p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-purple-700 dark:hover:text-purple-500"
+            >
+              @svg('lucide:circle-user', {
+                width: iconSize,
+                height: iconSize,
+                class: 'shrink-0',
+              })
+              <span x-show="sidebarOpen" class="truncate font-bold">Meu Perfil</span>
+            </a>
           </nav>
         </div>
         {{-- Navbar Business Object --}}
