@@ -94,13 +94,12 @@ export default class UsersController {
 
   async update({ request, auth, response, session }: HttpContext) {
     const user = auth.user!
-    const { username, displayName, bio, email, phoneNumber, avatarUrl } = request.only([
+    const { username, displayName, bio, email, phoneNumber } = request.only([
       'username',
       'displayName',
       'bio',
       'email',
       'phoneNumber',
-      'avatarUrl',
     ])
 
     const cleanUsername = username?.trim()
@@ -164,8 +163,6 @@ export default class UsersController {
       if (oldAvatar && oldAvatar.startsWith('/uploads/avatars/')) {
         await unlink(app.makePath('public', oldAvatar)).catch(() => {})
       }
-    } else if (avatarUrl !== undefined) {
-      user.avatarUrl = avatarUrl?.trim() || user.avatarUrl
     }
 
     user.username = cleanUsername

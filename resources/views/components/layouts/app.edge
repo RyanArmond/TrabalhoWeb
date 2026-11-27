@@ -29,34 +29,91 @@
         @svg('lucide:handbag', { width: 40, height: 40 })
         <span class="font-bold text-[26px]">EM BREVE</span>
       </a>
-      {{-- Barra de Pesquisa --}}
-      <form
-        action="{{ route('videos.index') }}"
-        method="GET"
-        class="flex justify-between border border-zinc-400 rounded-full flex-1 max-w-xl mx-auto shadow-md"
+      <div
+        x-data="{
+          searchType: '{{ request.input('type') === 'product' ? 'product' : 'video' }}',
+          suggestions: [],
+          async fetchProductSuggestions(value) {
+            if (this.searchType !== 'product' || value.trim().length < 1) {
+              this.suggestions = []
+              return
+            }
+            try {
+              const params = new URLSearchParams({ q: value.trim() })
+              const res = await fetch('/products/suggest?' + params.toString())
+              if (res.ok) {
+                this.suggestions = await res.json()
+              }
+            } catch {
+              this.suggestions = []
+            }
+          }
+        }"
+        @click.outside="suggestions = []"
+        class="relative flex-1 max-w-xl mx-auto"
       >
-        <input
-          type="text"
-          name="search"
-          placeholder="Search"
-          value="{{ request.input('search', '') }}"
-          class="w-full p-1 pl-2 outline-none"
-        />
+        <form
+          action="{{ route('videos.index') }}"
+          method="GET"
+          class="flex items-center justify-between border border-zinc-400 rounded-full w-full shadow-md bg-white dark:bg-zinc-900 overflow-hidden"
+        >
+          <select
+            name="type"
+            x-model="searchType"
+            @change="if (searchType !== 'product') suggestions = []"
+            class="pl-4 pr-2 py-2 text-xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-r border-zinc-300 dark:border-zinc-700 outline-none cursor-pointer"
+          >
+            <option value="video">Vídeos</option>
+            <option value="product">Produtos</option>
+          </select>
 
-        <div class="flex items-center p-2 mr-2 gap-4">
-          @if(request.input('search'))
-            <a href="{{ route('videos.index') }}" class="my-auto text-zinc-500 dark:text-zinc-400">
-              @svg('lucide:x', { width: 20, height: 20 })
-            </a>
+          @if(request.input('category'))
+            <input type="hidden" name="category" value="{{ request.input('category') }}" />
           @end
-          {{-- Linha Vertical Separadora --}}
-          <div class="h-[20px] border-l border-zinc-400 mr-1"></div>
 
-          <button type="submit" class="my-auto text-zinc-500 dark:text-zinc-400">
-            @svg('lucide:search', { width: 20, height: 20 })
-          </button>
+          <input
+            type="text"
+            name="search"
+            :placeholder="searchType === 'product' ? 'Buscar produto (marca, modelo, código)...' : 'Buscar vídeo...'"
+            value="{{ request.input('search', '') }}"
+            @input.debounce.200ms="fetchProductSuggestions($event.target.value)"
+            autocomplete="off"
+            class="w-full p-1 pl-3 outline-none bg-transparent text-sm"
+          />
+
+          <div class="flex items-center p-2 mr-2 gap-3">
+            @if(request.input('search'))
+              <a href="{{ route('videos.index') }}" class="my-auto text-zinc-500 dark:text-zinc-400">
+                @svg('lucide:x', { width: 18, height: 18 })
+              </a>
+            @end
+            <div class="h-[20px] border-l border-zinc-400"></div>
+
+            <button type="submit" class="my-auto text-zinc-500 dark:text-zinc-400 cursor-pointer">
+              @svg('lucide:search', { width: 18, height: 18 })
+            </button>
+          </div>
+        </form>
+
+        <div
+          x-show="searchType === 'product' && suggestions.length > 0"
+          style="display: none;"
+          class="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-xl z-50 overflow-hidden p-2 flex flex-col gap-1"
+        >
+          <template x-for="item in suggestions" :key="item.id">
+            <a
+              :href="'/videos?type=product&productId=' + item.id"
+              class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-purple-50 dark:hover:bg-purple-900/40 transition"
+            >
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-zinc-900 dark:text-zinc-100 truncate" x-text="item.brand + ' ' + item.model"></p>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate" x-text="item.category + (item.modelNumber ? ' • ' + item.modelNumber : '')"></p>
+              </div>
+              <span class="text-xs font-semibold text-purple-700 dark:text-purple-400 shrink-0 ml-2">Ver vídeos</span>
+            </a>
+          </template>
         </div>
-      </form>
+      </div>
       {{-- Direita do Cabeçalho --}}
       <div class="flex gap-2 shrink-0">
         @!themeToggle()

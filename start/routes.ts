@@ -3,8 +3,11 @@ import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 
 const VideoController = () => import('#controllers/video_controller')
+const ProductsController = () => import('#controllers/products_controller')
 
 router.get('/', [VideoController, 'feed']).as('home')
+router.get('/products/suggest', [ProductsController, 'suggest']).as('products.suggest')
+router.get('/products/by-model-number', [ProductsController, 'findByModelNumber']).as('products.by_model_number')
 
 router.get('/profile', [controllers.Users, 'profile']).use(middleware.auth()).as('users.profile')
 router.get('/profile/edit', [controllers.Users, 'edit']).use(middleware.auth()).as('users.edit')

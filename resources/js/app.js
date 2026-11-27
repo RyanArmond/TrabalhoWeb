@@ -32,4 +32,47 @@ Alpine.data('themeToggle', function () {
   }
 })
 
+Alpine.data('likeButton', function (initialLiked = false, initialCount = 0) {
+  return {
+    liked: Boolean(initialLiked),
+    count: Number(initialCount),
+    animating: false,
+    loading: false,
+    async toggle(event) {
+      if (this.loading) return
+      const form = event.target
+      this.loading = true
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: {
+            Accept: 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+        })
+
+        if (res.ok) {
+          const data = await res.json()
+          this.liked = Boolean(data.liked)
+          this.count = Number(data.likesCount)
+
+          if (this.liked) {
+            this.animating = false
+            requestAnimationFrame(() => {
+              this.animating = true
+              setTimeout(() => {
+                this.animating = false
+              }, 380)
+            })
+          }
+        }
+      } finally {
+        this.loading = false
+      }
+    },
+  }
+})
+
 Alpine.start()

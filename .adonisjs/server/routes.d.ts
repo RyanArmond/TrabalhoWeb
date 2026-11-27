@@ -5,6 +5,8 @@ type ParamValue = string | number | bigint | boolean
 export type ScannedRoutes = {
   ALL: {
     'home': { paramsTuple?: []; params?: {} }
+    'products.suggest': { paramsTuple?: []; params?: {} }
+    'products.by_model_number': { paramsTuple?: []; params?: {} }
     'users.profile': { paramsTuple?: []; params?: {} }
     'users.edit': { paramsTuple?: []; params?: {} }
     'users.update': { paramsTuple?: []; params?: {} }
@@ -25,6 +27,8 @@ export type ScannedRoutes = {
   }
   GET: {
     'home': { paramsTuple?: []; params?: {} }
+    'products.suggest': { paramsTuple?: []; params?: {} }
+    'products.by_model_number': { paramsTuple?: []; params?: {} }
     'users.profile': { paramsTuple?: []; params?: {} }
     'users.edit': { paramsTuple?: []; params?: {} }
     'users.index': { paramsTuple?: []; params?: {} }
@@ -37,6 +41,8 @@ export type ScannedRoutes = {
   }
   HEAD: {
     'home': { paramsTuple?: []; params?: {} }
+    'products.suggest': { paramsTuple?: []; params?: {} }
+    'products.by_model_number': { paramsTuple?: []; params?: {} }
     'users.profile': { paramsTuple?: []; params?: {} }
     'users.edit': { paramsTuple?: []; params?: {} }
     'users.index': { paramsTuple?: []; params?: {} }
