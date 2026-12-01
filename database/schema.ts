@@ -7,6 +7,40 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class ProductSchema extends BaseModel {
+  static $columns = ['brand', 'category', 'createdAt', 'id', 'model', 'modelNumber', 'specifications', 'updatedAt'] as const
+  $columns = ProductSchema.$columns
+  @column()
+  declare brand: string
+  @column()
+  declare category: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare model: string
+  @column()
+  declare modelNumber: string | null
+  @column()
+  declare specifications: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class UserFollowSchema extends BaseModel {
+  static $columns = ['createdAt', 'followerId', 'followingId', 'id'] as const
+  $columns = UserFollowSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare followerId: number
+  @column()
+  declare followingId: number
+  @column({ isPrimary: true })
+  declare id: number
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['avatarUrl', 'bio', 'birthDate', 'createdAt', 'displayName', 'email', 'id', 'password', 'phoneNumber', 'role', 'updatedAt', 'username'] as const
   $columns = UserSchema.$columns
@@ -36,8 +70,21 @@ export class UserSchema extends BaseModel {
   declare username: string
 }
 
+export class VideoLikeSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'userId', 'videoId'] as const
+  $columns = VideoLikeSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare userId: number
+  @column()
+  declare videoId: number
+}
+
 export class VideoSchema extends BaseModel {
-  static $columns = ['createdAt', 'description', 'id', 'title', 'updatedAt', 'url', 'userId'] as const
+  static $columns = ['createdAt', 'description', 'id', 'productId', 'title', 'updatedAt', 'url', 'userId'] as const
   $columns = VideoSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -45,6 +92,8 @@ export class VideoSchema extends BaseModel {
   declare description: string | null
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare productId: number | null
   @column()
   declare title: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })

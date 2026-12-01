@@ -9,11 +9,11 @@
     'x-on:submit': 'submitting = true',
   })
     @field.root({ name: 'email' })
-      @!field.label({ text: 'Email' })
+      @!field.label({ text: 'Email ou Nome de Usuário' })
       @!input.control({
-        type: 'email',
+        type: 'text',
         autocomplete: 'username',
-        placeholder: 'nome@exemplo.com',
+        placeholder: 'seu_usuario ou nome@exemplo.com',
       })
       @!field.error()
     @end

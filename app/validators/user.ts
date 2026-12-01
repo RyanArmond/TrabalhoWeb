@@ -1,6 +1,6 @@
 import vine from '@vinejs/vine'
 
-const email = () => vine.string().email().maxLength(254)
+const email = () => vine.string().trim().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(32)
 
 export const signupValidator = vine.create({
@@ -19,6 +19,7 @@ export const signupValidator = vine.create({
 
   phoneNumber: vine
     .string()
+    .trim()
     .minLength(4)
     .maxLength(20)
     .unique({ table: 'users', column: 'phone_number' })
@@ -31,6 +32,6 @@ export const signupValidator = vine.create({
 })
 
 export const loginValidator = vine.create({
-  email: email(),
+  email: vine.string().trim().minLength(3).maxLength(254),
   password: vine.string(),
 })

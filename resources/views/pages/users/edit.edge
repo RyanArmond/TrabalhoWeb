@@ -1,0 +1,111 @@
+@layouts.app({ title: 'Editar Meu Perfil' })
+  <div class="flex flex-col w-full max-w-3xl mx-auto p-8 sm:p-12 gap-6 overflow-y-auto h-full">
+    <a
+      href="{{ route('users.profile') }}"
+      class="inline-flex items-center gap-2 text-sm font-semibold text-purple-700 dark:text-purple-400 hover:underline self-start"
+    >
+      @svg('lucide:arrow-left', { width: 16, height: 16 })
+      <span>Voltar para Meu Perfil</span>
+    </a>
+
+    <div>
+      <h1 class="text-3xl font-extrabold text-black dark:text-zinc-200">Editar Meu Perfil</h1>
+      <p class="text-zinc-500 dark:text-zinc-400">
+        Atualize suas informações pessoais e foto de perfil.
+      </p>
+    </div>
+
+    <form
+      action="{{ route('users.update') }}"
+      method="POST"
+      enctype="multipart/form-data"
+      class="flex flex-col gap-5"
+    >
+      {{ csrfField() }}
+
+      <div class="flex flex-col gap-2">
+        <label for="username" class="form-label">Nome de Usuário:</label>
+        <input
+          type="text"
+          name="username"
+          id="username"
+          value="{{ user.username }}"
+          required
+          class="textbox"
+        />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="displayName" class="form-label">Nome de Exibição:</label>
+        <input
+          type="text"
+          name="displayName"
+          id="displayName"
+          value="{{ user.displayName || '' }}"
+          placeholder="Como seu nome aparece no perfil"
+          class="textbox"
+        />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="bio" class="form-label">Biografia:</label>
+        <textarea
+          name="bio"
+          id="bio"
+          rows="3"
+          maxlength="160"
+          placeholder="Conte um pouco sobre você ou sua loja..."
+          class="textbox"
+        >{{ user.bio || '' }}</textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-2">
+          <label for="email" class="form-label">Email:</label>
+          <input
+            type="email"
+            name="email"
+            id="email"
+            value="{{ user.email || '' }}"
+            class="textbox"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="phoneNumber" class="form-label">Celular:</label>
+          <input
+            type="tel"
+            name="phoneNumber"
+            id="phoneNumber"
+            value="{{ user.phoneNumber || '' }}"
+            class="textbox"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="avatar_file" class="form-label">Foto de Perfil (Imagem):</label>
+        <input
+          type="file"
+          name="avatar_file"
+          id="avatar_file"
+          accept="image/*"
+          class="text-sm text-zinc-500 dark:text-zinc-400
+            file:mr-4 file:py-2.5 file:px-4
+            file:rounded-lg
+            file:font-semibold
+            file:bg-purple-100 dark:file:bg-purple-700
+            file:text-purple-700 dark:file:text-purple-300
+            hover:file:bg-purple-200 dark:hover:file:bg-purple-600
+            cursor-pointer file:cursor-pointer
+            border border-zinc-200 dark:border-zinc-700 rounded-lg p-2 bg-white dark:bg-zinc-900"
+        />
+      </div>
+
+      <button type="submit" class="btn-purple self-start gap-2 cursor-pointer">
+        @svg('lucide:check', { width: 18, height: 18 })
+        <span>Salvar Alterações</span>
+      </button>
+    </form>
+  </div>
+@end

@@ -1,0 +1,287 @@
+@layouts.app({ title: (profileUser.displayName || profileUser.username) + ' (@' + profileUser.username + ')' })
+  @let(likesCount = profileUser.likedVideos ? profileUser.likedVideos.length : 0)
+  @let(followersCount = profileUser.followers ? profileUser.followers.length : 0)
+  @let(followingCount = profileUser.following ? profileUser.following.length : 0)
+  <div x-data="{ tab: 'videos', followModal: null }" class="flex flex-col h-full w-full max-w-5xl mx-auto p-6 sm:p-10 gap-8 overflow-y-auto">
+    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 bg-white dark:bg-zinc-900 p-6 sm:p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+      @if(profileUser.avatarUrl)
+        <img
+          src="{{ profileUser.avatarUrl }}"
+          alt="{{ profileUser.username }}"
+          class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-purple-600 shadow-md shrink-0"
+        />
+      @else
+        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-purple-700 border-4 border-purple-400 flex items-center justify-center font-extrabold text-white text-4xl uppercase shadow-md shrink-0">
+          {{ profileUser.username ? profileUser.username.charAt(0) : 'U' }}
+        </div>
+      @end
+
+      <div class="flex-1 flex flex-col items-center sm:items-start text-center sm:text-left gap-3 min-w-0">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
+            {{ profileUser.displayName || profileUser.username }}
+          </h1>
+          <p class="text-sm font-semibold text-purple-600 dark:text-purple-400">
+            <span>@</span><span>{{ profileUser.username }}</span>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-5 text-sm text-zinc-600 dark:text-zinc-400">
+          <button
+            type="button"
+            @click="followModal = 'following'"
+            class="hover:text-purple-700 dark:hover:text-purple-400 cursor-pointer transition"
+          >
+            <strong class="text-zinc-900 dark:text-zinc-100">{{ followingCount }}</strong> Seguindo
+          </button>
+
+          <button
+            type="button"
+            @click="followModal = 'followers'"
+            class="hover:text-purple-700 dark:hover:text-purple-400 cursor-pointer transition"
+          >
+            <strong class="text-zinc-900 dark:text-zinc-100">{{ followersCount }}</strong> Seguidores
+          </button>
+
+          <div>
+            <strong class="text-zinc-900 dark:text-zinc-100">{{ likesCount }}</strong> Curtidas
+          </div>
+
+          <div>
+            <strong class="text-zinc-900 dark:text-zinc-100">{{ profileUser.videos ? profileUser.videos.length : 0 }}</strong> Vídeos
+          </div>
+        </div>
+
+        <p class="text-sm text-zinc-700 dark:text-zinc-300 max-w-xl whitespace-pre-line">
+          {{ profileUser.bio || 'Sem biografia cadastrada.' }}
+        </p>
+
+        @if(isOwnProfile)
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="{{ route('users.edit') }}" class="btn-purple gap-2">
+              @svg('lucide:user-pen', { width: 18, height: 18 })
+              <span>Editar Perfil</span>
+            </a>
+            <a href="{{ route('videos.create') }}" class="btn-purple gap-2">
+              @svg('lucide:plus', { width: 18, height: 18 })
+              <span>Adicionar Vídeo</span>
+            </a>
+          </div>
+        @else
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            @if(auth.isAuthenticated)
+              <form action="{{ route('users.follow', { id: profileUser.id }) }}" method="POST">
+                {{ csrfField() }}
+                <button
+                  type="submit"
+                  class="btn-purple gap-2 cursor-pointer {{ isFollowing ? 'bg-zinc-600 hover:bg-zinc-700 dark:bg-zinc-700 dark:hover:bg-zinc-600' : '' }}"
+                >
+                  @if(isFollowing)
+                    @svg('lucide:user-check', { width: 18, height: 18 })
+                    <span>Seguindo</span>
+                  @else
+                    @svg('lucide:user-plus', { width: 18, height: 18 })
+                    <span>Seguir</span>
+                  @end
+                </button>
+              </form>
+            @else
+              <a href="{{ route('session.create') }}" class="btn-purple gap-2">
+                @svg('lucide:user-plus', { width: 18, height: 18 })
+                <span>Seguir</span>
+              </a>
+            @end
+          </div>
+        @end
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-6">
+      <div class="flex items-center gap-6 border-b border-zinc-300 dark:border-zinc-800">
+        <button
+          type="button"
+          @click="tab = 'videos'"
+          :class="tab === 'videos' ? 'border-b-2 border-purple-700 text-purple-700 dark:border-purple-400 dark:text-purple-400' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'"
+          class="flex items-center gap-2 pb-3 font-extrabold text-base cursor-pointer transition"
+        >
+          @svg('lucide:grid-3x3', { width: 20, height: 20 })
+          <span>Vídeos ({{ profileUser.videos ? profileUser.videos.length : 0 }})</span>
+        </button>
+
+        <button
+          type="button"
+          @click="tab = 'liked'"
+          :class="tab === 'liked' ? 'border-b-2 border-purple-700 text-purple-700 dark:border-purple-400 dark:text-purple-400' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'"
+          class="flex items-center gap-2 pb-3 font-extrabold text-base cursor-pointer transition"
+        >
+          @svg('lucide:heart', { width: 20, height: 20 })
+          <span>Curtidos ({{ likesCount }})</span>
+        </button>
+      </div>
+
+      <div x-show="tab === 'videos'">
+        @if(profileUser.videos && profileUser.videos.length > 0)
+          <div class="columns-2 sm:columns-3 lg:columns-4 gap-4 space-y-4">
+            @each(video in profileUser.videos)
+              @if(video.url)
+                <a
+                  href="{{ route('home') }}?video={{ video.id }}"
+                  title="{{ video.title }}"
+                  class="block break-inside-avoid rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-transform duration-300 hover:scale-[1.02] cursor-pointer"
+                >
+                  <video
+                    src="{{ video.url }}"
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    onmouseenter="this.play()"
+                    onmouseleave="this.pause(); this.currentTime = 0;"
+                    class="w-full h-auto block"
+                  ></video>
+                </a>
+              @end
+            @end
+          </div>
+        @else
+          <div class="flex flex-col items-center justify-center text-center p-12 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 gap-4">
+            <p class="text-base font-medium">Nenhum vídeo publicado ainda.</p>
+            @if(isOwnProfile)
+              <a href="{{ route('videos.create') }}" class="btn-purple gap-2">
+                @svg('lucide:plus', { width: 18, height: 18 })
+                <span>Publicar primeiro vídeo</span>
+              </a>
+            @end
+          </div>
+        @end
+      </div>
+
+      <div x-show="tab === 'liked'">
+        @if(profileUser.likedVideos && profileUser.likedVideos.length > 0)
+          <div class="columns-2 sm:columns-3 lg:columns-4 gap-4 space-y-4">
+            @each(video in profileUser.likedVideos)
+              @if(video.url)
+                <a
+                  href="{{ route('home') }}?video={{ video.id }}"
+                  title="{{ video.title }}"
+                  class="block break-inside-avoid rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-transform duration-300 hover:scale-[1.02] cursor-pointer"
+                >
+                  <video
+                    src="{{ video.url }}"
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    onmouseenter="this.play()"
+                    onmouseleave="this.pause(); this.currentTime = 0;"
+                    class="w-full h-auto block"
+                  ></video>
+                </a>
+              @end
+            @end
+          </div>
+        @else
+          <div class="flex flex-col items-center justify-center text-center p-12 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 gap-4">
+            <p class="text-base font-medium">Nenhum vídeo curtido ainda.</p>
+          </div>
+        @end
+      </div>
+    </div>
+
+    <div
+      x-show="followModal !== null"
+      style="display: none;"
+      @click.self="followModal = null"
+      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md max-h-[75vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
+          <div class="flex gap-4">
+            <button
+              type="button"
+              @click="followModal = 'following'"
+              :class="followModal === 'following' ? 'text-purple-700 dark:text-purple-400 font-extrabold' : 'text-zinc-500 font-semibold'"
+              class="text-sm cursor-pointer"
+            >
+              Seguindo ({{ followingCount }})
+            </button>
+            <button
+              type="button"
+              @click="followModal = 'followers'"
+              :class="followModal === 'followers' ? 'text-purple-700 dark:text-purple-400 font-extrabold' : 'text-zinc-500 font-semibold'"
+              class="text-sm cursor-pointer"
+            >
+              Seguidores ({{ followersCount }})
+            </button>
+          </div>
+
+          <button
+            type="button"
+            @click="followModal = null"
+            class="p-1 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+          >
+            @svg('lucide:x', { width: 20, height: 20 })
+          </button>
+        </div>
+
+        <div x-show="followModal === 'following'" class="p-4 overflow-y-auto flex flex-col gap-2">
+          @if(profileUser.following && profileUser.following.length > 0)
+            @each(person in profileUser.following)
+              <a
+                href="{{ route('users.show', { id: person.id }) }}"
+                class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+              >
+                @if(person.avatarUrl)
+                  <img src="{{ person.avatarUrl }}" alt="{{ person.username }}" class="w-10 h-10 rounded-full object-cover border border-purple-500 shrink-0" />
+                @else
+                  <div class="w-10 h-10 rounded-full bg-purple-700 flex items-center justify-center font-bold text-white text-sm uppercase shrink-0">
+                    {{ person.username ? person.username.charAt(0) : 'U' }}
+                  </div>
+                @end
+                <div class="min-w-0">
+                  <p class="font-bold text-sm text-zinc-900 dark:text-zinc-100 truncate">
+                    {{ person.displayName || person.username }}
+                  </p>
+                  <p class="text-xs text-purple-600 dark:text-purple-400 truncate">
+                    <span>@</span><span>{{ person.username }}</span>
+                  </p>
+                </div>
+              </a>
+            @end
+          @else
+            <p class="text-center text-sm text-zinc-500 py-8">Não está seguindo ninguém ainda.</p>
+          @end
+        </div>
+
+        <div x-show="followModal === 'followers'" class="p-4 overflow-y-auto flex flex-col gap-2">
+          @if(profileUser.followers && profileUser.followers.length > 0)
+            @each(person in profileUser.followers)
+              <a
+                href="{{ route('users.show', { id: person.id }) }}"
+                class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+              >
+                @if(person.avatarUrl)
+                  <img src="{{ person.avatarUrl }}" alt="{{ person.username }}" class="w-10 h-10 rounded-full object-cover border border-purple-500 shrink-0" />
+                @else
+                  <div class="w-10 h-10 rounded-full bg-purple-700 flex items-center justify-center font-bold text-white text-sm uppercase shrink-0">
+                    {{ person.username ? person.username.charAt(0) : 'U' }}
+                  </div>
+                @end
+                <div class="min-w-0">
+                  <p class="font-bold text-sm text-zinc-900 dark:text-zinc-100 truncate">
+                    {{ person.displayName || person.username }}
+                  </p>
+                  <p class="text-xs text-purple-600 dark:text-purple-400 truncate">
+                    <span>@</span><span>{{ person.username }}</span>
+                  </p>
+                </div>
+              </a>
+            @end
+          @else
+            <p class="text-center text-sm text-zinc-500 py-8">Ainda não possui seguidores.</p>
+          @end
+        </div>
+      </div>
+    </div>
+  </div>
+@end

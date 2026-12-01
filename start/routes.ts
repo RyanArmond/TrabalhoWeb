@@ -2,9 +2,20 @@ import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 
-router.get('/', [controllers.Home, 'index']).as('home')
+const VideoController = () => import('#controllers/video_controller')
+const ProductsController = () => import('#controllers/products_controller')
+
+router.get('/', [VideoController, 'feed']).as('home')
+router.get('/products/suggest', [ProductsController, 'suggest']).as('products.suggest')
+router.get('/products/by-model-number', [ProductsController, 'findByModelNumber']).as('products.by_model_number')
+
+router.get('/profile', [controllers.Users, 'profile']).use(middleware.auth()).as('users.profile')
+router.get('/profile/edit', [controllers.Users, 'edit']).use(middleware.auth()).as('users.edit')
+router.post('/profile', [controllers.Users, 'update']).use(middleware.auth()).as('users.update')
 
 router.get('users', [controllers.Users, 'index']).use([middleware.auth(), middleware.admin()])
+router.get('users/:id', [controllers.Users, 'show']).as('users.show')
+router.post('users/:id/follow', [controllers.Users, 'toggleFollow']).use(middleware.auth()).as('users.follow')
 
 router
   .group(() => {
@@ -18,8 +29,9 @@ router
 
 router.post('logout', [controllers.Session, 'destroy']).use(middleware.auth())
 
-router.get('/videos', [controllers.Videos, 'index'])
-router.get('/videos/create', [controllers.Videos, 'create']).use(middleware.auth())
-router.post('/videos', [controllers.Videos, 'store']).use(middleware.auth())
-router.get('/videos/:id', [controllers.Videos, 'show'])
-router.delete('/videos/:id', [controllers.Videos, 'destroy']).use(middleware.auth())
+router.get('/videos', [VideoController, 'index']).as('videos.index')
+router.get('/videos/create', [VideoController, 'create']).use(middleware.auth()).as('videos.create')
+router.post('/videos', [VideoController, 'store']).use(middleware.auth()).as('videos.store')
+router.get('/videos/:id', [VideoController, 'show']).as('videos.show')
+router.post('/videos/:id/like', [VideoController, 'toggleLike']).use(middleware.auth()).as('videos.like')
+router.delete('/videos/:id', [VideoController, 'destroy']).use(middleware.auth()).as('videos.destroy')
