@@ -1,10 +1,18 @@
 @layouts.app({ title: 'Para Você' })
-  <div class="flex flex-col h-full w-full overflow-y-scroll snap-y snap-mandatory items-center scroll-smooth">
+  <div
+    x-data="videoFeed"
+    class="flex flex-col h-full w-full overflow-y-scroll snap-y snap-mandatory items-center scroll-smooth"
+  >
     @each(video in videos)
-      @let(isLiked = auth.user && video.likedBy && video.likedBy.some((u) => u.id === auth.user.id))
+      @let(isLiked =
+        auth.user && video.likedBy && video.likedBy.some((u) => u.id === auth.user.id))
       @let(likesCount = video.likedBy ? video.likedBy.length : 0)
-      <div class="h-full w-full snap-start snap-always shrink-0 flex justify-center items-center py-2 px-4">
-        <div class="relative max-h-full max-w-[820px] rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center">
+      <div
+        class="h-full w-full snap-start snap-always shrink-0 flex justify-center items-center py-2 px-4"
+      >
+        <div
+          class="relative max-h-full max-w-[820px] rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center"
+        >
           @if(video.url)
             <video
               src="{{ video.url }}"
@@ -17,8 +25,14 @@
               Seu navegador não suporta este vídeo.
             </video>
           @else
-            <div class="w-80 h-96 flex flex-col items-center justify-center text-zinc-500 p-6 text-center border border-zinc-300 dark:border-zinc-700 rounded-2xl">
-              @svg('lucide:video-off', { width: 48, height: 48, class: 'mb-2 opacity-50' })
+            <div
+              class="w-80 h-96 flex flex-col items-center justify-center text-zinc-500 p-6 text-center border border-zinc-300 dark:border-zinc-700 rounded-2xl"
+            >
+              @svg('lucide:video-off', {
+                width: 48,
+                height: 48,
+                class: 'mb-2 opacity-50',
+              })
               <p>Nenhuma mídia vinculada a este anúncio</p>
             </div>
           @end
@@ -50,10 +64,14 @@
                       stroke-linejoin="round"
                       :fill="liked ? 'currentColor' : 'none'"
                     >
-                      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                      <path
+                        d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+                      />
                     </svg>
                   </span>
-                  <span class="text-[10px] mt-1 font-semibold" x-text="count">{{ likesCount }}</span>
+                  <span class="text-[10px] mt-1 font-semibold" x-text="count">
+                    {{ likesCount }}
+                  </span>
                 </button>
               </form>
             @else
@@ -77,26 +95,16 @@
             </a>
           </div>
 
-          <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent text-white z-10 pointer-events-none">
+          <div
+            class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent text-white z-10 pointer-events-none"
+          >
             <div class="flex items-center gap-3 mb-1.5 pointer-events-auto">
               @if(video.user)
                 <a href="{{ route('users.show', { id: video.user.id }) }}" class="shrink-0">
-                  @if(video.user.avatarUrl)
-                    <img
-                      src="{{ video.user.avatarUrl }}"
-                      alt="Foto do Usuário"
-                      class="w-10 h-10 rounded-full object-cover border-2 border-purple-500 shadow-md"
-                    />
-                  @else
-                    <div class="w-10 h-10 rounded-full bg-purple-700 border-2 border-purple-400 flex items-center justify-center font-extrabold text-white text-sm uppercase shadow-md">
-                      {{ video.user.username ? video.user.username.charAt(0) : 'U' }}
-                    </div>
-                  @end
+                  @!avatar({ user: video.user, size: 'md' })
                 </a>
               @else
-                <div class="w-10 h-10 rounded-full bg-purple-700 border-2 border-purple-400 flex items-center justify-center font-extrabold text-white text-sm uppercase shadow-md shrink-0">
-                  U
-                </div>
+                @!avatar({ size: 'md' })
               @end
 
               <div class="min-w-0">
@@ -104,23 +112,29 @@
                   {{ video.title }}
                 </h2>
                 @if(video.user && video.user.username)
-                  <a href="{{ route('users.show', { id: video.user.id }) }}" class="text-xs text-purple-300 hover:underline font-semibold drop-shadow flex items-center">
+                  <a
+                    href="{{ route('users.show', { id: video.user.id }) }}"
+                    class="text-xs text-purple-300 hover:underline font-semibold drop-shadow flex items-center"
+                  >
                     <span>@</span><span>{{ video.user.username }}</span>
                   </a>
                 @end
               </div>
             </div>
-
             @if(video.product)
               <a
                 href="{{ route('videos.index') }}?type=product&productId={{ video.product.id }}"
                 class="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-700/85 hover:bg-purple-600 text-white text-[11px] font-bold mb-2 backdrop-blur-xs transition"
               >
                 @svg('lucide:tag', { width: 12, height: 12 })
-                <span>{{ video.product.category }} • {{ video.product.brand }} {{ video.product.model }}</span>
+                <span>
+                  {{ video.product.category }}
+                  •
+                  {{ video.product.brand }}
+                  {{ video.product.model }}
+                </span>
               </a>
             @end
-
             @if(video.description)
               <p class="text-xs text-zinc-200 line-clamp-2 leading-relaxed max-w-lg pl-1">
                 {{ video.description }}
@@ -140,21 +154,4 @@
       </div>
     @end
   </div>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const videos = document.querySelectorAll('.feed-video')
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting && !entry.target.paused) {
-              entry.target.pause()
-            }
-          })
-        },
-        { threshold: 0.6 }
-      )
-      videos.forEach((video) => observer.observe(video))
-    })
-  </script>
 @end

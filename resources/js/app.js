@@ -48,7 +48,7 @@ Alpine.data('likeButton', function (initialLiked = false, initialCount = 0) {
           method: 'POST',
           body: new FormData(form),
           headers: {
-            Accept: 'application/json',
+            'Accept': 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
           },
         })
@@ -71,6 +71,116 @@ Alpine.data('likeButton', function (initialLiked = false, initialCount = 0) {
       } finally {
         this.loading = false
       }
+    },
+  }
+})
+
+Alpine.data(
+  'productSearch',
+  function (initialType = 'video', suggestUrl = '/products/suggest', videosUrl = '/videos') {
+    return {
+      searchType: initialType,
+      suggestions: [],
+      videosUrl,
+      async fetchProductSuggestions(value) {
+        if (this.searchType !== 'product' || value.trim().length < 1) {
+          this.suggestions = []
+          return
+        }
+        try {
+          const params = new URLSearchParams({ q: value.trim() })
+          const res = await fetch(`${suggestUrl}?${params.toString()}`)
+          if (res.ok) {
+            this.suggestions = await res.json()
+          }
+        } catch {
+          this.suggestions = []
+        }
+      },
+    }
+  }
+)
+
+Alpine.data(
+  'videoProductForm',
+  function (suggestUrl = '/products/suggest', byModelUrl = '/products/by-model-number') {
+    return {
+      hasProduct: false,
+      productId: '',
+      modelNumber: '',
+      modelNumberFound: false,
+      category: '',
+      brand: '',
+      model: '',
+      specifications: '',
+      suggestions: [],
+      async lookupByModelNumber() {
+        this.modelNumberFound = false
+        const code = this.modelNumber.trim()
+        if (code.length < 2) return
+        try {
+          const res = await fetch(`${byModelUrl}?modelNumber=${encodeURIComponent(code)}`)
+          if (res.ok) {
+            const data = await res.json()
+            if (data.found && data.product) {
+              this.selectProduct(data.product)
+              this.modelNumberFound = true
+            }
+          }
+        } catch {}
+      },
+      async fetchSuggestions() {
+        this.productId = ''
+        this.modelNumberFound = false
+        if (!this.category && this.brand.trim().length < 1 && this.model.trim().length < 1) {
+          this.suggestions = []
+          return
+        }
+        const params = new URLSearchParams()
+        if (this.category) params.append('category', this.category)
+        if (this.brand.trim()) params.append('brand', this.brand.trim())
+        if (this.model.trim()) params.append('model', this.model.trim())
+        try {
+          const res = await fetch(`${suggestUrl}?${params.toString()}`)
+          if (res.ok) {
+            this.suggestions = await res.json()
+          }
+        } catch {
+          this.suggestions = []
+        }
+      },
+      selectProduct(item) {
+        this.productId = item.id
+        this.modelNumber = item.modelNumber || this.modelNumber
+        this.category = item.category
+        this.brand = item.brand
+        this.model = item.model
+        this.specifications = item.specifications || ''
+        this.suggestions = []
+      },
+    }
+  }
+)
+
+Alpine.data('videoFeed', function () {
+  return {
+    observer: null,
+    init() {
+      const videos = this.$el.querySelectorAll('.feed-video')
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting && !entry.target.paused) {
+              entry.target.pause()
+            }
+          })
+        },
+        { threshold: 0.6 }
+      )
+      videos.forEach((video) => this.observer.observe(video))
+    },
+    destroy() {
+      this.observer?.disconnect()
     },
   }
 })

@@ -53,8 +53,10 @@ export type ScannedRoutes = {
     'videos.create': { paramsTuple?: []; params?: {} }
     'videos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
-  POST: {
+  PUT: {
     'users.update': { paramsTuple?: []; params?: {} }
+  }
+  POST: {
     'users.follow': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }

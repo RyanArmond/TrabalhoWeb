@@ -4,6 +4,7 @@ import app from '@adonisjs/core/services/app'
 import { DateTime } from 'luxon'
 
 import User from '#models/user'
+import { updateProfileValidator } from '#validators/user'
 
 export default class UsersController {
   async index({ view }: HttpContext) {
@@ -13,18 +14,7 @@ export default class UsersController {
 
   async profile({ auth, view }: HttpContext) {
     const profileUser = auth.user!
-    await profileUser.load('videos', (query) => {
-      query.orderBy('createdAt', 'desc')
-    })
-    await profileUser.load('likedVideos', (query) => {
-      query.orderBy('video_likes.created_at', 'desc')
-    })
-    await profileUser.load('followers', (query) => {
-      query.orderBy('username', 'asc')
-    })
-    await profileUser.load('following', (query) => {
-      query.orderBy('username', 'asc')
-    })
+    await this.loadProfileRelations(profileUser)
 
     return view.render('pages/users/show', {
       profileUser,
@@ -35,18 +25,7 @@ export default class UsersController {
 
   async show({ params, auth, view }: HttpContext) {
     const profileUser = await User.findOrFail(params.id)
-    await profileUser.load('videos', (query) => {
-      query.orderBy('createdAt', 'desc')
-    })
-    await profileUser.load('likedVideos', (query) => {
-      query.orderBy('video_likes.created_at', 'desc')
-    })
-    await profileUser.load('followers', (query) => {
-      query.orderBy('username', 'asc')
-    })
-    await profileUser.load('following', (query) => {
-      query.orderBy('username', 'asc')
-    })
+    await this.loadProfileRelations(profileUser)
 
     const isOwnProfile = auth.user?.id === profileUser.id
     const isFollowing =
@@ -95,53 +74,10 @@ export default class UsersController {
 
   async update({ request, auth, response, session }: HttpContext) {
     const user = auth.user!
-    const { username, displayName, bio, email, phoneNumber } = request.only([
-      'username',
-      'displayName',
-      'bio',
-      'email',
-      'phoneNumber',
-    ])
 
-    const cleanUsername = username?.trim()
-    const cleanEmail = email?.trim() || null
-    const cleanPhone = phoneNumber?.trim() || null
-
-    if (!cleanUsername || cleanUsername.length < 3) {
-      session.flash('error', 'O nome de usuário deve ter pelo menos 3 caracteres.')
-      return response.redirect().back()
-    }
-
-    const duplicateUsername = await User.query()
-      .where('username', cleanUsername)
-      .whereNot('id', user.id)
-      .first()
-    if (duplicateUsername) {
-      session.flash('error', 'Este nome de usuário já está em uso.')
-      return response.redirect().back()
-    }
-
-    if (cleanEmail) {
-      const duplicateEmail = await User.query()
-        .where('email', cleanEmail)
-        .whereNot('id', user.id)
-        .first()
-      if (duplicateEmail) {
-        session.flash('error', 'Este email já está em uso por outra conta.')
-        return response.redirect().back()
-      }
-    }
-
-    if (cleanPhone) {
-      const duplicatePhone = await User.query()
-        .where('phoneNumber', cleanPhone)
-        .whereNot('id', user.id)
-        .first()
-      if (duplicatePhone) {
-        session.flash('error', 'Este celular já está em uso por outra conta.')
-        return response.redirect().back()
-      }
-    }
+    const data = await request.validateUsing(updateProfileValidator, {
+      meta: { userId: user.id },
+    })
 
     const avatarFile = request.file('avatar_file', {
       size: '5mb',
@@ -166,14 +102,23 @@ export default class UsersController {
       }
     }
 
-    user.username = cleanUsername
-    user.displayName = displayName?.trim() || cleanUsername
-    user.bio = bio?.trim() || null
-    user.email = cleanEmail
-    user.phoneNumber = cleanPhone
+    user.username = data.username
+    user.displayName = data.displayName || data.username
+    user.bio = data.bio ?? null
+    user.email = data.email ?? null
+    user.phoneNumber = data.phoneNumber ?? null
 
     await user.save()
 
     return response.redirect().toRoute('users.profile')
+  }
+
+  private async loadProfileRelations(profileUser: User) {
+    await Promise.all([
+      profileUser.load('videos', (query) => query.orderBy('createdAt', 'desc')),
+      profileUser.load('likedVideos', (query) => query.orderBy('video_likes.created_at', 'desc')),
+      profileUser.load('followers', (query) => query.orderBy('username', 'asc')),
+      profileUser.load('following', (query) => query.orderBy('username', 'asc')),
+    ])
   }
 }

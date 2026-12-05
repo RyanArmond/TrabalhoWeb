@@ -1,36 +1,38 @@
 @layouts.app({ title: video.title + ' - Detalhes' })
-  @let(isLiked = auth.user && video.likedBy && video.likedBy.some((u) => u.id === auth.user.id))
+  @let(isLiked =
+    auth.user && video.likedBy && video.likedBy.some((u) => u.id === auth.user.id))
   @let(likesCount = video.likedBy ? video.likedBy.length : 0)
   <div class="flex flex-col w-full max-w-3xl mx-auto p-12 gap-6 overflow-y-auto h-full">
     <div class="flex items-center justify-between gap-4 flex-wrap">
       <div class="flex items-center gap-4">
         @if(video.user)
           <a href="{{ route('users.show', { id: video.user.id }) }}" class="shrink-0">
-            @if(video.user.avatarUrl)
-              <img
-                src="{{ video.user.avatarUrl }}"
-                alt="Avatar"
-                class="w-12 h-12 rounded-full object-cover border-2 border-purple-500 shadow-md"
-              />
-            @else
-              <div class="w-12 h-12 rounded-full bg-purple-700 border-2 border-purple-400 flex items-center justify-center font-bold text-white text-base uppercase shadow-md">
-                {{ video.user.username ? video.user.username.charAt(0) : 'U' }}
-              </div>
-            @end
+            @!avatar({ user: video.user, size: 'lg' })
           </a>
         @else
-          <div class="w-12 h-12 rounded-full bg-purple-700 border-2 border-purple-400 flex items-center justify-center font-bold text-white text-base uppercase shadow-md shrink-0">
-            U
-          </div>
+          @!avatar({ size: 'lg' })
         @end
 
         <div class="min-w-0">
           <h1 class="text-3xl font-bold">{{ video.title }}</h1>
           <div class="text-sm text-zinc-500 dark:text-zinc-400">
             <span>
+              
+              
+              
+              
+              
               Enviado por:
+
+
+
+
+
               @if(video.user)
-                <a href="{{ route('users.show', { id: video.user.id }) }}" class="font-bold text-purple-700 dark:text-purple-400 hover:underline">
+                <a
+                  href="{{ route('users.show', { id: video.user.id }) }}"
+                  class="font-bold text-purple-700 dark:text-purple-400 hover:underline"
+                >
                   {{ video.user.displayName || video.user.username }}
                 </a>
               @else
@@ -38,12 +40,11 @@
               @end
             </span>
             @if(video.createdAt)
-              <span> • Postado em: {{ video.createdAt.toFormat('dd/MM/yyyy HH:mm') }}</span>
+              <span>• Postado em: {{ video.createdAt.toFormat('dd/MM/yyyy HH:mm') }}</span>
             @end
           </div>
         </div>
       </div>
-
       @if(auth.isAuthenticated)
         <form
           x-data="likeButton({{ isLiked ? 'true' : 'false' }}, {{ likesCount }})"
@@ -69,10 +70,15 @@
                 stroke-linejoin="round"
                 :fill="liked ? 'currentColor' : 'none'"
               >
-                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                <path
+                  d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+                />
               </svg>
             </span>
-            <span x-text="(liked ? 'Curtido' : 'Curtir') + ' (' + count + ')'">{{ isLiked ? 'Curtido' : 'Curtir' }} ({{ likesCount }})</span>
+            <span x-text="(liked ? 'Curtido' : 'Curtir') + ' (' + count + ')'">
+              {{ isLiked ? 'Curtido' : 'Curtir' }}
+              ({{ likesCount }})
+            </span>
           </button>
         </form>
       @else
@@ -85,13 +91,17 @@
 
     <hr class="border border-zinc-300 dark:border-zinc-700" />
 
-    <div class="flex flex-col gap-4 bg-zinc-200 dark:bg-zinc-800 p-6 rounded-xl border border-zinc-300 dark:border-zinc-900">
+    <div
+      class="flex flex-col gap-4 bg-zinc-200 dark:bg-zinc-800 p-6 rounded-xl border border-zinc-300 dark:border-zinc-900"
+    >
       @if(video.product)
         <a
           href="{{ route('videos.index') }}?type=product&productId={{ video.product.id }}"
           class="flex flex-col gap-1.5 p-4 rounded-xl bg-white dark:bg-zinc-900 border border-purple-200 dark:border-purple-900/60 hover:border-purple-500 transition"
         >
-          <div class="flex items-center justify-between gap-2 text-xs font-bold uppercase text-purple-700 dark:text-purple-400">
+          <div
+            class="flex items-center justify-between gap-2 text-xs font-bold uppercase text-purple-700 dark:text-purple-400"
+          >
             <div class="flex items-center gap-2">
               @svg('lucide:tag', { width: 14, height: 14 })
               <span>{{ video.product.category }}</span>
@@ -99,9 +109,21 @@
             <span class="normal-case font-semibold">Ver outros vídeos deste produto →</span>
           </div>
           <p class="text-lg font-extrabold text-zinc-900 dark:text-zinc-100">
-            {{ video.product.brand }} — {{ video.product.model }}
+            {{ video.product.brand }}
+            
+            
+            
+            
+             —
+
+
+
+
+            {{ video.product.model }}
             @if(video.product.modelNumber)
-              <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 ml-1">({{ video.product.modelNumber }})</span>
+              <span class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 ml-1">
+                ({{ video.product.modelNumber }})
+              </span>
             @end
           </p>
           @if(video.product.specifications)
@@ -114,7 +136,6 @@
 
       <h3 class="font-bold text-lg">Descrição do Produto / Vídeo:</h3>
       <p class="whitespace-pre-line">{{ video.description || 'Nenhuma descrição informada.' }}</p>
-
       @if(video.url)
         <h4 class="font-bold mt-2">Vídeo do Produto:</h4>
         <div class="flex justify-start">
@@ -130,7 +151,6 @@
       <a href="{{ route('videos.index') }}" class="btn-purple">← Voltar para Explorar</a>
 
       <a href="{{ route('home') }}" class="btn-purple">Ver no Para Você</a>
-
       @if(auth.user && (auth.user.id === video.userId || auth.user.role === 'admin'))
         <form
           action="{{ route('videos.destroy', { id: video.id }) }}?_method=DELETE"

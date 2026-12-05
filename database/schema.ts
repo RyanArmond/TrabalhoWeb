@@ -8,7 +8,16 @@ import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
 export class ProductSchema extends BaseModel {
-  static $columns = ['brand', 'category', 'createdAt', 'id', 'model', 'modelNumber', 'specifications', 'updatedAt'] as const
+  static $columns = [
+    'brand',
+    'category',
+    'createdAt',
+    'id',
+    'model',
+    'modelNumber',
+    'specifications',
+    'updatedAt',
+  ] as const
   $columns = ProductSchema.$columns
   @column()
   declare brand: string
@@ -42,7 +51,20 @@ export class UserFollowSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['avatarUrl', 'bio', 'birthDate', 'createdAt', 'displayName', 'email', 'id', 'password', 'phoneNumber', 'role', 'updatedAt', 'username'] as const
+  static $columns = [
+    'avatarUrl',
+    'bio',
+    'birthDate',
+    'createdAt',
+    'displayName',
+    'email',
+    'id',
+    'password',
+    'phoneNumber',
+    'role',
+    'updatedAt',
+    'username',
+  ] as const
   $columns = UserSchema.$columns
   @column()
   declare avatarUrl: string | null
@@ -84,7 +106,16 @@ export class VideoLikeSchema extends BaseModel {
 }
 
 export class VideoSchema extends BaseModel {
-  static $columns = ['createdAt', 'description', 'id', 'productId', 'title', 'updatedAt', 'url', 'userId'] as const
+  static $columns = [
+    'createdAt',
+    'description',
+    'id',
+    'productId',
+    'title',
+    'updatedAt',
+    'url',
+    'userId',
+  ] as const
   $columns = VideoSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
