@@ -71,6 +71,12 @@ router
   .use(middleware.auth())
   .as('session.destroy')
 
+// Painel do Admin - Vídeos
+router
+  .get('/admin/videos', [controllers.Videos, 'adminIndex'])
+  .use([middleware.auth(), middleware.admin()])
+  .as('videos.admin')
+
 // Vídeos
 router
   .group(() => {
