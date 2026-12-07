@@ -28,7 +28,10 @@ export type ScannedRoutes = {
     'videos.store': { paramsTuple?: []; params?: {} }
     'videos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'videos.like': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'videos.comments.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'videos.comments.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'videos.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'comments.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   GET: {
     'home': { paramsTuple?: []; params?: {} }
@@ -46,6 +49,7 @@ export type ScannedRoutes = {
     'videos.index': { paramsTuple?: []; params?: {} }
     'videos.create': { paramsTuple?: []; params?: {} }
     'videos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'videos.comments.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   HEAD: {
     'home': { paramsTuple?: []; params?: {} }
@@ -63,6 +67,7 @@ export type ScannedRoutes = {
     'videos.index': { paramsTuple?: []; params?: {} }
     'videos.create': { paramsTuple?: []; params?: {} }
     'videos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'videos.comments.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   POST: {
     'products.store': { paramsTuple?: []; params?: {} }
@@ -72,10 +77,12 @@ export type ScannedRoutes = {
     'session.destroy': { paramsTuple?: []; params?: {} }
     'videos.store': { paramsTuple?: []; params?: {} }
     'videos.like': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'videos.comments.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   DELETE: {
     'products.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'videos.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'comments.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   PUT: {
     'users.update': { paramsTuple?: []; params?: {} }
