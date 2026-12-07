@@ -2,6 +2,8 @@ import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 
+router.where('id', router.matchers.number())
+
 router.get('/', [controllers.Videos, 'feed']).as('home')
 
 // Marketplace

@@ -5,10 +5,12 @@ import app from '@adonisjs/core/services/app'
 import Product, { PRODUCT_CATEGORIES } from '#models/product'
 import { createProductValidator } from '#validators/product'
 
+const queryText = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
+
 export default class ProductsController {
-  async index({ request, view }: HttpContext) {
-    const search = request.input('search')?.trim() || ''
-    const category = request.input('category')?.trim() || ''
+  async index({ request, response, view }: HttpContext) {
+    const search = queryText(request.input('search'))
+    const category = queryText(request.input('category'))
     const page = Math.max(1, Number(request.input('page', 1)) || 1)
 
     const query = Product.query()
@@ -34,6 +36,10 @@ export default class ProductsController {
     const products = await query.paginate(page, 9)
     products.baseUrl(request.url())
     products.queryString(request.qs())
+
+    if (page > products.lastPage && products.lastPage > 0) {
+      return response.redirect(products.getUrl(products.lastPage), false)
+    }
 
     return view.render('pages/products/index', {
       products,
@@ -95,10 +101,10 @@ export default class ProductsController {
   }
 
   async suggest({ request }: HttpContext) {
-    const q = request.input('q')?.trim()
-    const category = request.input('category')?.trim()
-    const brand = request.input('brand')?.trim()
-    const model = request.input('model')?.trim()
+    const q = queryText(request.input('q'))
+    const category = queryText(request.input('category'))
+    const brand = queryText(request.input('brand'))
+    const model = queryText(request.input('model'))
 
     if (!q && !category && !brand && !model) {
       return []
@@ -133,7 +139,7 @@ export default class ProductsController {
   }
 
   async findByModelNumber({ request }: HttpContext) {
-    const modelNumber = request.input('modelNumber')?.trim()
+    const modelNumber = queryText(request.input('modelNumber'))
 
     if (!modelNumber) {
       return { found: false, product: null }

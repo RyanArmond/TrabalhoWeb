@@ -8,6 +8,8 @@ import ProductService from '#services/product_service'
 import Product, { PRODUCT_CATEGORIES } from '#models/product'
 import { createVideoValidator } from '#validators/video'
 
+const queryText = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
+
 @inject()
 export default class VideosController {
   constructor(protected productService: ProductService) {}
@@ -31,7 +33,7 @@ export default class VideosController {
     return view.render('pages/videos/home', { videos })
   }
 
-  async adminIndex({ request, view }: HttpContext) {
+  async adminIndex({ request, response, view }: HttpContext) {
     const page = Math.max(1, Number(request.input('page', 1)) || 1)
     const videos = await Video.query()
       .preload('user')
@@ -40,12 +42,16 @@ export default class VideosController {
       .paginate(page, 5)
     videos.baseUrl(request.url())
 
+    if (page > videos.lastPage && videos.lastPage > 0) {
+      return response.redirect(videos.getUrl(videos.lastPage), false)
+    }
+
     return view.render('pages/videos/admin', { videos })
   }
 
-  async index({ request, view }: HttpContext) {
-    const search = request.input('search')?.trim() || ''
-    const rawCategory = request.input('category')?.trim() || ''
+  async index({ request, response, view, session }: HttpContext) {
+    const search = queryText(request.input('search'))
+    const rawCategory = queryText(request.input('category'))
     const type =
       request.input('type') === 'product' || (!request.input('type') && rawCategory)
         ? 'product'
@@ -54,6 +60,11 @@ export default class VideosController {
     const productId = Number(request.input('productId')) || null
 
     const selectedProduct = productId ? await Product.find(productId) : null
+
+    if (productId && !selectedProduct) {
+      session.flash('error', 'Produto não encontrado.')
+      return response.redirect().withQs(false).toRoute('videos.index')
+    }
     const query = Video.query().orderBy('createdAt', 'desc')
 
     if (productId) {

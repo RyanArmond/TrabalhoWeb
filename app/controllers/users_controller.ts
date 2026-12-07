@@ -7,10 +7,14 @@ import User from '#models/user'
 import { updateProfileValidator } from '#validators/user'
 
 export default class UsersController {
-  async index({ request, view }: HttpContext) {
+  async index({ request, response, view }: HttpContext) {
     const page = Math.max(1, Number(request.input('page', 1)) || 1)
     const users = await User.query().orderBy('username', 'asc').paginate(page, 5)
     users.baseUrl(request.url())
+
+    if (page > users.lastPage && users.lastPage > 0) {
+      return response.redirect(users.getUrl(users.lastPage), false)
+    }
 
     return view.render('pages/users/index', { users })
   }
