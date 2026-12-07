@@ -1,14 +1,14 @@
 @layouts.app({ title: 'Adicionar Vídeo' })
   <div
     x-data="{
-      hasProduct: false,
-      productId: '',
-      modelNumber: '',
-      modelNumberFound: false,
-      category: '',
-      brand: '',
-      model: '',
-      specifications: '',
+      hasProduct: {{ preselectedProduct ? 'true' : 'false' }},
+      productId: '{{ preselectedProduct ? preselectedProduct.id : '' }}',
+      modelNumber: {{ JSON.stringify(preselectedProduct?.modelNumber || '') }},
+      modelNumberFound: {{ preselectedProduct ? 'true' : 'false' }},
+      category: {{ JSON.stringify(preselectedProduct?.category || '') }},
+      brand: {{ JSON.stringify(preselectedProduct?.brand || '') }},
+      model: {{ JSON.stringify(preselectedProduct?.model || '') }},
+      specifications: {{ JSON.stringify(preselectedProduct?.specifications || '') }},
       suggestions: [],
       async lookupByModelNumber() {
         this.modelNumberFound = false

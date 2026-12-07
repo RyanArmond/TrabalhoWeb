@@ -2,10 +2,16 @@ import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 
-const VideoController = () => import('#controllers/video_controller')
+const VideoController = () => import('#controllers/videos_controller')
 const ProductsController = () => import('#controllers/products_controller')
 
 router.get('/', [VideoController, 'feed']).as('home')
+
+router.get('/marketplace', [ProductsController, 'index']).as('products.index')
+router.get('/marketplace/create', [ProductsController, 'create']).use(middleware.auth()).as('products.create')
+router.post('/marketplace', [ProductsController, 'store']).use(middleware.auth()).as('products.store')
+router.get('/marketplace/:id', [ProductsController, 'show']).as('products.show')
+router.delete('/marketplace/:id', [ProductsController, 'destroy']).use([middleware.auth(), middleware.admin()]).as('products.destroy')
 router.get('/products/suggest', [ProductsController, 'suggest']).as('products.suggest')
 router.get('/products/by-model-number', [ProductsController, 'findByModelNumber']).as('products.by_model_number')
 
