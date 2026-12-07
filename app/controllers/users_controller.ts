@@ -2,6 +2,7 @@ import { unlink } from 'node:fs/promises'
 import type { HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
 import { DateTime } from 'luxon'
+
 import User from '#models/user'
 
 export default class UsersController {

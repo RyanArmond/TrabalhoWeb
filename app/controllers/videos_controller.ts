@@ -5,7 +5,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
 import { DateTime } from 'luxon'
 
-export default class VideoController {
+export default class VideosController {
 
     async feed({ request, view }: HttpContext) {
         const selectedId = Number(request.input('video'))
