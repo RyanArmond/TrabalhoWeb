@@ -105,7 +105,7 @@ export class VideoSchema extends BaseModel {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
   @column()
-  declare url: string | null
+  declare url: string
   @column()
-  declare userId: number | null
+  declare userId: number
 }

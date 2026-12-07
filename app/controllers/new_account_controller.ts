@@ -23,6 +23,6 @@ export default class NewAccountController {
     })
 
     await auth.use('web').login(user)
-    response.redirect().toRoute('home')
+    return response.redirect().toRoute('home')
   }
 }

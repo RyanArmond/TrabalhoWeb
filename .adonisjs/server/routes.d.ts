@@ -69,7 +69,6 @@ export type ScannedRoutes = {
   }
   POST: {
     'products.store': { paramsTuple?: []; params?: {} }
-    'users.update': { paramsTuple?: []; params?: {} }
     'users.follow': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
@@ -80,6 +79,9 @@ export type ScannedRoutes = {
   DELETE: {
     'products.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'videos.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  PUT: {
+    'users.update': { paramsTuple?: []; params?: {} }
   }
 }
 declare module '@adonisjs/core/types/http' {

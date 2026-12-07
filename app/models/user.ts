@@ -34,12 +34,4 @@ export default class User extends compose(UserSchema, AuthFinder) {
   })
   declare following: ManyToMany<typeof User>
 
-  get initials() {
-    const reference = this.displayName || this.username || this.email || this.phoneNumber || 'US'
-    const [first, last] = reference.split(' ')
-    if (first && last) {
-      return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase()
-    }
-    return `${first.slice(0, 2)}`.toUpperCase()
-  }
 }
