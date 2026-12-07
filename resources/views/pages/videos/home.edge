@@ -7,7 +7,7 @@
   >
     {{-- Coluna Esquerda: Feed de Vídeos --}}
     <div
-      class="flex flex-col flex-1 min-w-0 h-full overflow-y-scroll snap-y snap-mandatory items-center scroll-smooth"
+      class="flex flex-col flex-1 min-w-0 h-full overflow-y-scroll snap-y snap-mandatory items-center scroll-smooth no-scrollbar"
     >
       @each(video in videos)
         @let(isLiked =
@@ -28,7 +28,7 @@
                 data-video-id="{{ video.id }}"
                 loop
                 playsinline
-                preload="auto"
+                preload="metadata"
                 @click="togglePlay()"
                 @play="paused = false"
                 @pause="paused = true"

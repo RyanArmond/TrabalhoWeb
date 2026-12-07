@@ -1,4 +1,4 @@
-import vine, { SimpleMessagesProvider } from '@vinejs/vine'
+import vine from '@vinejs/vine'
 
 const email = () => vine.string().trim().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(32)
@@ -21,25 +21,6 @@ const phoneNumber = () =>
     .fixedLength(11)
     .regex(/^[1-9]{2}9\d{8}$/)
 
-const authMessages = new SimpleMessagesProvider({
-  'required': 'Este campo é obrigatório.',
-  'string': 'Valor inválido.',
-  'email': 'Informe um e-mail válido.',
-  'minLength': 'Deve ter pelo menos {{ min }} caracteres.',
-  'maxLength': 'Deve ter no máximo {{ max }} caracteres.',
-  'fixedLength': 'Informe um número de celular com DDD (11 dígitos).',
-  'regex': 'Formato inválido.',
-  'date': 'Informe uma data válida.',
-  'date.beforeOrEqual': 'A data de nascimento não pode ser futura.',
-  'sameAs': 'As senhas não coincidem.',
-  'database.unique': 'Este valor já está cadastrado.',
-  'username.regex': 'Use apenas letras, números, ponto ou underline (sem espaços).',
-  'username.database.unique': 'Este nome de usuário já está em uso.',
-  'email.database.unique': 'Este e-mail já está cadastrado.',
-  'phoneNumber.regex': 'Informe um celular brasileiro válido com DDD e 9 na frente.',
-  'phoneNumber.database.unique': 'Este celular já está cadastrado.',
-})
-
 export const signupValidator = vine.create({
   username: username().unique({
     table: 'users',
@@ -61,14 +42,23 @@ export const signupValidator = vine.create({
   passwordConfirmation: password().sameAs('password'),
 })
 
-signupValidator.messagesProvider = authMessages
-
 export const loginValidator = vine.create({
-  email: vine.string().trim().minLength(3).maxLength(254),
+  email: vine
+    .string()
+    .trim()
+    .parse((value) => {
+      if (typeof value !== 'string') return value
+      const trimmed = value.trim()
+      if (/^[0-9\s()+-]+$/.test(trimmed)) {
+        const digits = trimmed.replace(/\D/g, '')
+        if (digits.length === 11) return digits
+      }
+      return trimmed
+    })
+    .minLength(3)
+    .maxLength(254),
   password: password(),
 })
-
-loginValidator.messagesProvider = authMessages
 
 export const updateProfileValidator = vine.withMetaData<{ userId: number }>().create({
   username: username().unique({
@@ -111,5 +101,3 @@ export const updateProfileValidator = vine.withMetaData<{ userId: number }>().cr
     })
     .optional(),
 })
-
-updateProfileValidator.messagesProvider = authMessages

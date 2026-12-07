@@ -9,6 +9,7 @@
     @form({
       route: 'new_account.store',
       method: 'POST',
+      novalidate: true,
       class: 'flex flex-col gap-3.5',
       'x-data': 'signupForm',
       'x-on:submit': 'handleSubmit($event)',
@@ -16,8 +17,7 @@
       @field.root({ name: 'username' })
         @!field.label({ text: 'Nome de Usuário' })
         @!input.control({
-          autocomplete: 'username',
-          placeholder: 'Ex: lucas_macedo',
+          placeholder: 'Ex: lucas_macedo (espaços não são permitidos)',
           required: true,
           minlength: 3,
           maxlength: 30,
@@ -93,7 +93,7 @@
 
       <p
         x-show="passwordConfirmation.length > 0 && password !== passwordConfirmation"
-        style="display: none;"
+        x-cloak
         class="text-xs font-semibold text-red-600 dark:text-red-400"
       >
         As senhas não coincidem.

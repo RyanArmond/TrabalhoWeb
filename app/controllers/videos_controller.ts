@@ -41,7 +41,7 @@ export default class VideosController {
     videos.baseUrl(request.url())
 
     return view.render('pages/videos/admin', { videos })
-  } 
+  }
 
   async index({ request, view }: HttpContext) {
     const search = request.input('search')?.trim() || ''

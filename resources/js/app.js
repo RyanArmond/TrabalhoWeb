@@ -289,16 +289,22 @@ Alpine.data('videoFeed', function () {
         const res = await fetch(`/videos/${videoId}/comments`, {
           headers: { Accept: 'application/json' },
         })
+        if (this.activeVideoId !== videoId) return
         if (res.ok) {
           const data = await res.json()
+          if (this.activeVideoId !== videoId) return
           this.activeVideo = data.video
           this.comments = data.comments
           this.counts[videoId] = data.comments.length
         }
       } catch {
-        this.commentError = 'Não foi possível carregar os comentários.'
+        if (this.activeVideoId === videoId) {
+          this.commentError = 'Não foi possível carregar os comentários.'
+        }
       } finally {
-        this.loadingComments = false
+        if (this.activeVideoId === videoId) {
+          this.loadingComments = false
+        }
       }
     },
 
