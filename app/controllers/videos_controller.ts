@@ -30,6 +30,15 @@ export default class VideosController {
     return view.render('pages/videos/home', { videos })
   }
 
+  async adminIndex({ view }: HttpContext) {
+    const videos = await Video.query()
+      .preload('user')
+      .preload('product')
+      .orderBy('createdAt', 'desc')
+
+    return view.render('pages/videos/admin', { videos })
+  }
+
   async index({ request, view }: HttpContext) {
     const search = request.input('search')?.trim() || ''
     const rawCategory = request.input('category')?.trim() || ''
@@ -161,7 +170,7 @@ export default class VideosController {
     return response.redirect().back()
   }
 
-  async destroy({ params, auth, response, session }: HttpContext) {
+  async destroy({ params, auth, request, response, session }: HttpContext) {
     const video = await Video.findOrFail(params.id)
     const user = auth.user
 
@@ -175,6 +184,10 @@ export default class VideosController {
 
     if (fileUrl && fileUrl.startsWith('/uploads/videos/')) {
       await unlink(app.makePath('public', fileUrl)).catch(() => {})
+    }
+
+    if ((request.header('referer') || '').includes('/admin/videos')) {
+      return response.redirect().toRoute('videos.admin')
     }
 
     return response.redirect().toRoute('videos.index')

@@ -1,3 +1,4 @@
+@let(pageTitle = $props.get('title'))
 <!DOCTYPE html>
 <html
   lang="pt-BR"
@@ -11,24 +12,50 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Autenticação</title>
+    <title>{{ pageTitle ? `${pageTitle} - EM BREVE` : 'EM BREVE' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('dumper')
   </head>
-  <body>
-    <div class="auth">
-      <div class="auth__form-col pt-12">
-        <a href="{{ route('home') }}">
-          @svg('lucide:handbag', { width: 30, height: 30 })
-        </a>
-        <div class="auth__form-wrap">{{{ await $slots.main() }}}</div>
-        <div style="height: 20px;"></div>
+  <body class="min-h-screen bg-paper text-zinc-800 dark:text-zinc-200">
+    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+      <div class="lg:col-span-8 flex flex-col justify-between p-6 sm:p-10 bg-white dark:bg-zinc-900">
+        <div class="flex items-center">
+          <a
+            href="{{ route('home') }}"
+            class="flex items-center gap-2 text-zinc-900 dark:text-zinc-100 hover:text-purple-700 dark:hover:text-purple-400 transition"
+          >
+            @svg('lucide:handbag', { width: 32, height: 32, class: 'text-purple-700 dark:text-purple-500' })
+            <span class="font-extrabold text-2xl tracking-tight">EM BREVE</span>
+          </a>
+        </div>
+
+        <div class="w-full max-w-md mx-auto my-8">
+          {{{ await $slots.main() }}}
+        </div>
+
+        <div class="text-center text-xs text-zinc-400">
+          <a href="{{ route('home') }}" class="hover:text-purple-700 dark:hover:text-purple-400 transition">
+            ← Voltar para o Para Você
+          </a>
+        </div>
       </div>
 
-      <aside class="auth__aside">
-        <div class="auth__aside-top">
-          @!themeToggle()
+      <aside class="hidden lg:flex lg:col-span-4 flex-col justify-between p-10 bg-gradient-to-br from-purple-700 via-purple-800 to-zinc-950 text-white">
+        <div class="flex items-center gap-2 opacity-90">
+          @svg('lucide:sparkles', { width: 18, height: 18 })
+          <span class="text-xs font-bold uppercase tracking-widest">Vídeos Curtos & Marketplace</span>
         </div>
+
+        <div class="flex flex-col gap-4">
+          <h2 class="text-3xl font-extrabold leading-tight">
+            Descubra produtos reais através de vídeos curtos.
+          </h2>
+          <p class="text-purple-100/90 text-sm leading-relaxed">
+            Assista reviews rápidos, salve seus favoritos, siga criadores e explore produtos por categoria em um só lugar.
+          </p>
+        </div>
+
+        <p class="text-xs text-purple-200/70">EM BREVE • Plataforma de Vídeos e Produtos</p>
       </aside>
     </div>
     @include('partials/flash_alerts')
