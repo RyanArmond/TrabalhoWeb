@@ -6,10 +6,10 @@
         Entre na sua conta para curtir, seguir criadores e publicar vídeos.
       </p>
     </div>
-
     @form({
       route: 'session.store',
       method: 'POST',
+      novalidate: true,
       class: 'flex flex-col gap-4',
       'x-data': '{ submitting: false }',
       'x-on:submit': 'submitting = true',
@@ -26,7 +26,6 @@
         })
         @!field.error()
       @end
-
       @field.root({ name: 'password' })
         @!field.label({ text: 'Senha' })
         @!input.control({

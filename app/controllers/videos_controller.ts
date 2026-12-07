@@ -31,11 +31,14 @@ export default class VideosController {
     return view.render('pages/videos/home', { videos })
   }
 
-  async adminIndex({ view }: HttpContext) {
+  async adminIndex({ request, view }: HttpContext) {
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
     const videos = await Video.query()
       .preload('user')
       .preload('product')
       .orderBy('createdAt', 'desc')
+      .paginate(page, 5)
+    videos.baseUrl(request.url())
 
     return view.render('pages/videos/admin', { videos })
   }

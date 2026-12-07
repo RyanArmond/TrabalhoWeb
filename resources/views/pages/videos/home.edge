@@ -7,7 +7,7 @@
   >
     {{-- Coluna Esquerda: Feed de Vídeos --}}
     <div
-      class="flex flex-col flex-1 min-w-0 h-full overflow-y-scroll snap-y snap-mandatory items-center scroll-smooth"
+      class="flex flex-col flex-1 min-w-0 h-full overflow-y-scroll snap-y snap-mandatory items-center scroll-smooth no-scrollbar"
     >
       @each(video in videos)
         @let(isLiked =
@@ -18,20 +18,83 @@
           class="h-full w-full snap-start snap-always shrink-0 flex justify-center items-center py-2 px-4"
         >
           <div
+            x-data="videoPlayer"
             class="relative max-h-full max-w-[820px] rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center"
           >
             @if(video.url)
               <video
+                x-ref="video"
                 src="{{ video.url }}"
                 data-video-id="{{ video.id }}"
-                controls
                 loop
                 playsinline
                 preload="metadata"
-                class="feed-video max-h-[calc(100vh-120px)] max-w-full block rounded-2xl"
+                @click="togglePlay()"
+                @play="paused = false"
+                @pause="paused = true"
+                @volumechange="muted = $refs.video.muted"
+                @loadedmetadata="onLoadedMetadata()"
+                @durationchange="onLoadedMetadata()"
+                @timeupdate="onTimeUpdate()"
+                class="feed-video max-h-[calc(100vh-120px)] max-w-full block rounded-2xl cursor-pointer"
               >
                 Seu navegador não suporta este vídeo.
               </video>
+              {{-- 1. Ícone central de Play (só aparece quando pausado) --}}
+              <div
+                x-show="paused"
+                x-cloak
+                x-transition.opacity.duration.150ms
+                class="pointer-events-none absolute inset-0 flex items-center justify-center z-10"
+              >
+                <div class="p-5 rounded-full bg-black/50 backdrop-blur-md text-white shadow-2xl">
+                  @svg('lucide:play', {
+                    width: 36,
+                    height: 36,
+                    class: 'translate-x-0.5',
+                  })
+                </div>
+              </div>
+              {{-- 2. Botão de Som / Mudo (canto superior direito) --}}
+              <button
+                type="button"
+                @click.stop="toggleMute()"
+                :title="muted ? 'Ativar som' : 'Silenciar'"
+                class="absolute top-3 right-3 z-20 p-2.5 rounded-full bg-zinc-900/70 hover:bg-purple-700 text-white backdrop-blur-md shadow-lg transition cursor-pointer"
+              >
+                <span x-show="!muted">
+                  @svg('lucide:volume-2', { width: 18, height: 18 })
+                </span>
+                <span x-show="muted" x-cloak>
+                  @svg('lucide:volume-x', { width: 18, height: 18 })
+                </span>
+              </button>
+              {{-- 3. Barra de Progresso interativa na base --}}
+              <div class="absolute bottom-0 left-0 right-0 z-30 group/bar">
+                <div
+                  class="px-4 pb-1 flex justify-end opacity-0 group-hover/bar:opacity-100 transition-opacity pointer-events-none"
+                >
+                  <span
+                    class="text-[11px] font-semibold text-white bg-black/60 px-2 py-0.5 rounded-full backdrop-blur-xs"
+                    x-text="currentTime + ' / ' + duration"
+                  ></span>
+                </div>
+
+                <div
+                  x-ref="progressBar"
+                  @click.stop="seek($event)"
+                  class="w-full h-3 flex items-end cursor-pointer"
+                >
+                  <div
+                    class="w-full h-1 group-hover/bar:h-2 bg-white/30 transition-all overflow-hidden"
+                  >
+                    <div
+                      class="h-full bg-purple-500 transition-[width] duration-75"
+                      :style="'width: ' + progress + '%'"
+                    ></div>
+                  </div>
+                </div>
+              </div>
             @else
               <div
                 class="w-80 h-96 flex flex-col items-center justify-center text-zinc-500 p-6 text-center border border-zinc-300 dark:border-zinc-700 rounded-2xl"
@@ -121,7 +184,7 @@
             </div>
 
             <div
-              class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent text-white z-10 pointer-events-none"
+              class="absolute bottom-0 left-0 right-0 p-4 pb-6 bg-gradient-to-t from-black/85 via-black/45 to-transparent text-white z-10 pointer-events-none"
             >
               <div class="flex items-center gap-3 mb-1.5 pointer-events-auto">
                 @if(video.user)
@@ -244,11 +307,21 @@
             x-text="activeVideo?.title"
           ></h3>
 
-          <p
-            x-show="activeVideo?.description"
-            x-text="activeVideo?.description"
-            class="text-sm text-zinc-600 dark:text-zinc-300 whitespace-pre-line max-h-28 overflow-y-auto"
-          ></p>
+          <div x-show="activeVideo?.description" class="flex flex-col gap-1">
+            <p
+              x-text="activeVideo?.description"
+              :class="descExpanded ? 'max-h-48 overflow-y-auto overflow-x-hidden pr-1' : 'line-clamp-3 overflow-hidden'"
+              class="text-sm text-zinc-600 dark:text-zinc-300 whitespace-pre-line wrap-anywhere"
+            ></p>
+
+            <button
+              x-show="hasLongDescription()"
+              type="button"
+              @click="descExpanded = !descExpanded"
+              x-text="descExpanded ? 'Ver menos' : 'Ver mais'"
+              class="text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-purple-600 dark:hover:text-purple-400 self-start cursor-pointer"
+            ></button>
+          </div>
 
           <template x-if="activeVideo?.product">
             <a

@@ -1,7 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Comment from '#models/comment'
 import Video from '#models/video'
-import User from '#models/user'
+import type User from '#models/user'
 import { createCommentValidator } from '#validators/comment'
 
 export default class CommentsController {

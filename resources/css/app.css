@@ -120,13 +120,6 @@
   .btn:active:not(:disabled) {
     scale: 0.96;
   }
-  .btn--primary {
-    background: var(--btn);
-    color: var(--btn-fg);
-  }
-  .btn--primary:hover {
-    opacity: 0.88;
-  }
   .btn--secondary {
     background: var(--card);
     color: var(--ink);
@@ -134,9 +127,6 @@
   }
   .btn--secondary:hover {
     background: var(--paper);
-  }
-  .btn--block {
-    width: 100%;
   }
   .btn--sm {
     height: 34px;
@@ -209,19 +199,6 @@
   }
   :root[data-theme='dark'] .field__error {
     color: #e0685c;
-  }
-
-  /* --- inline link --- */
-  .il {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--line-2);
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1px;
-    transition: text-decoration-color 0.15s;
-  }
-  .il:hover {
-    text-decoration-color: var(--ink);
   }
 
   /* --- icon button --- */
@@ -452,4 +429,23 @@
 
 .animate-heart-pop {
   animation: heart-pop 0.35s ease-out;
+}
+
+.file-input {
+  @apply text-sm text-zinc-500 dark:text-zinc-400
+    file:mr-4 file:py-2.5 file:px-4
+    file:rounded-lg file:font-semibold
+    file:bg-purple-100 dark:file:bg-purple-700
+    file:text-purple-700 dark:file:text-purple-300
+    hover:file:bg-purple-200 dark:hover:file:bg-purple-600
+    cursor-pointer file:cursor-pointer
+    border border-zinc-200 dark:border-zinc-700 rounded-lg p-2 bg-white dark:bg-zinc-900;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none; /* Edge legado */
+  scrollbar-width: none; /* Firefox */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari e Edge */
 }

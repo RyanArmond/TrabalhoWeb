@@ -7,22 +7,29 @@
             Gerenciar Vídeos
           </h1>
           <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-            Painel administrativo • {{ videos.length }} {{ videos.length === 1 ? 'vídeo cadastrado' : 'vídeos cadastrados' }}
+            Painel administrativo •
+            {{ videos.total }}
+            {{ videos.total === 1 ? 'vídeo cadastrado' : 'vídeos cadastrados' }}
           </p>
         </div>
       </div>
-
       @if(videos.length > 0)
         <div class="flex flex-col gap-3">
           @each(video in videos)
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-800">
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-800"
+            >
               <div class="min-w-0 flex flex-col gap-1">
                 <h2 class="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
                   {{ video.title }}
                 </h2>
-                <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                <div
+                  class="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
+                >
                   <span>
+                    
                     Criado por:
+
                     @if(video.user)
                       <a
                         href="{{ route('users.show', { id: video.user.id }) }}"
@@ -51,7 +58,10 @@
                   onsubmit="return confirm('Tem certeza que deseja excluir este vídeo?');"
                 >
                   {{ csrfField() }}
-                  <button type="submit" class="btn-purple bg-red-600 hover:bg-red-700 text-sm cursor-pointer">
+                  <button
+                    type="submit"
+                    class="btn-purple bg-red-600 hover:bg-red-700 text-sm cursor-pointer"
+                  >
                     Excluir
                   </button>
                 </form>
@@ -59,8 +69,11 @@
             </div>
           @end
         </div>
+        @!pagination({ paginator: videos })
       @else
-        <div class="p-12 text-center rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
+        <div
+          class="p-12 text-center rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400"
+        >
           Nenhum vídeo cadastrado no sistema.
         </div>
       @end
