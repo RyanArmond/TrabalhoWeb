@@ -15,7 +15,6 @@ export default class VideosController {
   async feed({ request, view }: HttpContext) {
     const selectedId = Number(request.input('video'))
     let videos = await Video.query()
-      .whereNotNull('url')
       .preload('user')
       .preload('product')
       .preload('likedBy', (query) => query.select('users.id'))
@@ -28,21 +27,25 @@ export default class VideosController {
       }
     }
 
-    return view.render('pages/home', { videos })
+    return view.render('pages/videos/home', { videos })
   }
 
   async index({ request, view }: HttpContext) {
     const search = request.input('search')?.trim() || ''
-    const type = request.input('type') === 'product' ? 'product' : 'video'
-    const category = request.input('category')?.trim() || ''
+    const rawCategory = request.input('category')?.trim() || ''
+    const type =
+      request.input('type') === 'product' || (!request.input('type') && rawCategory)
+        ? 'product'
+        : 'video'
+    const category = type === 'product' ? rawCategory : ''
     const productId = Number(request.input('productId')) || null
 
     const selectedProduct = productId ? await Product.find(productId) : null
-    const query = Video.query().whereNotNull('url').orderBy('createdAt', 'desc')
+    const query = Video.query().orderBy('createdAt', 'desc')
 
     if (productId) {
       query.where('productId', productId)
-    } else if (type === 'product' || category) {
+    } else if (type === 'product') {
       query.whereHas('product', (productQuery) => {
         if (category) {
           productQuery.where('category', category)

@@ -1,9 +1,19 @@
 @layouts.app({ title: 'Adicionar Vídeo' })
+  @let(initialProduct = {
+    hasProduct: Boolean(old('has_product')),
+    productId: old('product_id', ''),
+    modelNumber: old('product_model_number', ''),
+    category: old('product_category', ''),
+    brand: old('product_brand', ''),
+    model: old('product_model', ''),
+    specifications: old('product_specifications', ''),
+  })
   <div
     x-data="videoProductForm(
       '{{ route('products.suggest') }}',
       '{{ route('products.by_model_number') }}'
     )"
+    data-initial="{{ JSON.stringify(initialProduct) }}"
     class="flex flex-col w-full max-w-3xl mx-auto p-12 gap-6 overflow-y-auto h-full"
   >
     <a

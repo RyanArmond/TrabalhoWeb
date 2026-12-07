@@ -54,7 +54,11 @@
           </select>
 
           @if(request.input('category'))
-            <input type="hidden" name="category" value="{{ request.input('category') }}" />
+            <input type="hidden" 
+                   name="category" 
+                   value="{{ request.input('category') }}" 
+                   :disabled="searchType !== 'product'"
+            />
           @end
 
           <input

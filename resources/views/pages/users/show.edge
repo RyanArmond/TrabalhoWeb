@@ -149,7 +149,7 @@
         @end
       </div>
 
-      <div x-show="tab === 'liked'">
+      <div x-show="tab === 'liked'" x-cloak>
         @if(profileUser.likedVideos && profileUser.likedVideos.length > 0)
           @!videoGrid({ videos: profileUser.likedVideos })
         @else

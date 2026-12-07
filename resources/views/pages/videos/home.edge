@@ -4,8 +4,7 @@
     class="flex flex-col h-full w-full overflow-y-scroll snap-y snap-mandatory items-center scroll-smooth"
   >
     @each(video in videos)
-      @let(isLiked =
-        auth.user && video.likedBy && video.likedBy.some((u) => u.id === auth.user.id))
+      @let(isLiked = auth.user && video.likedBy && video.likedBy.some((u) => u.id === auth.user.id))
       @let(likesCount = video.likedBy ? video.likedBy.length : 0)
       <div
         class="h-full w-full snap-start snap-always shrink-0 flex justify-center items-center py-2 px-4"

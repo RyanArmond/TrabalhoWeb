@@ -72,27 +72,17 @@ export default class UsersController {
     return view.render('pages/users/edit', { user })
   }
 
-  async update({ request, auth, response, session }: HttpContext) {
+  async update({ request, auth, response }: HttpContext) {
     const user = auth.user!
 
     const data = await request.validateUsing(updateProfileValidator, {
       meta: { userId: user.id },
     })
 
-    const avatarFile = request.file('avatar_file', {
-      size: '5mb',
-      extnames: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
-    })
-
-    if (avatarFile) {
-      if (!avatarFile.isValid) {
-        session.flash('error', 'Envie uma imagem válida (JPG, PNG, WEBP ou GIF de até 5MB).')
-        return response.redirect().back()
-      }
-
+    if (data.avatar_file) {
       const oldAvatar = user.avatarUrl
-      const fileName = `${Date.now()}_${user.id}.${avatarFile.extname}`
-      await avatarFile.move(app.makePath('public/uploads/avatars'), {
+      const fileName = `${Date.now()}_${user.id}.${data.avatar_file.extname}`
+      await data.avatar_file.move(app.makePath('public/uploads/avatars'), {
         name: fileName,
       })
       user.avatarUrl = `/uploads/avatars/${fileName}`

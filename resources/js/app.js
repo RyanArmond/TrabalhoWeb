@@ -114,6 +114,19 @@ Alpine.data(
       model: '',
       specifications: '',
       suggestions: [],
+      init() {
+        if (!this.$el.dataset.initial) return
+        try {
+          const initial = JSON.parse(this.$el.dataset.initial)
+          this.hasProduct = Boolean(initial.hasProduct)
+          this.productId = initial.productId || ''
+          this.modelNumber = initial.modelNumber || ''
+          this.category = initial.category || ''
+          this.brand = initial.brand || ''
+          this.model = initial.model || ''
+          this.specifications = initial.specifications || ''
+        } catch {}
+      },
       async lookupByModelNumber() {
         this.modelNumberFound = false
         const code = this.modelNumber.trim()

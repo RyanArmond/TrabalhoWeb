@@ -417,22 +417,6 @@
       display: none;
     }
   }
-  @media (max-width: 720px) {
-    .page {
-      padding: 28px 16px 48px;
-    }
-    .sidebar-layout {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
-    }
-    .sidebar-layout__nav {
-      flex-direction: row;
-      overflow-x: auto;
-    }
-    .panel {
-      padding: 20px;
-    }
-  }
 }
 
 @layer components {

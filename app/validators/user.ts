@@ -79,4 +79,11 @@ export const updateProfileValidator = vine.withMetaData<{ userId: number }>().cr
     })
     .optional()
     .requiredWhen((field) => !field.data.email),
+
+  avatar_file: vine
+    .file({
+      size: '5mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+    })
+    .optional(),
 })
