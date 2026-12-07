@@ -35,6 +35,7 @@ router
 
 router.post('logout', [controllers.Session, 'destroy']).use(middleware.auth())
 
+router.get('/admin/videos', [VideoController, 'adminIndex']).use([middleware.auth(), middleware.admin()]).as('videos.admin')
 router.get('/videos', [VideoController, 'index']).as('videos.index')
 router.get('/videos/create', [VideoController, 'create']).use(middleware.auth()).as('videos.create')
 router.post('/videos', [VideoController, 'store']).use(middleware.auth()).as('videos.store')

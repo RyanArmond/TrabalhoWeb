@@ -1,0 +1,69 @@
+@layouts.app({ title: 'Gerenciar Vídeos (Admin)' })
+  <div class="h-full w-full overflow-y-auto">
+    <div class="flex flex-col w-full max-w-4xl mx-auto p-6 sm:p-8 gap-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-purple-700 dark:text-purple-500">
+            Gerenciar Vídeos
+          </h1>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+            Painel administrativo • {{ videos.length }} {{ videos.length === 1 ? 'vídeo cadastrado' : 'vídeos cadastrados' }}
+          </p>
+        </div>
+      </div>
+
+      @if(videos.length > 0)
+        <div class="flex flex-col gap-3">
+          @each(video in videos)
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-800">
+              <div class="min-w-0 flex flex-col gap-1">
+                <h2 class="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
+                  {{ video.title }}
+                </h2>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                  <span>
+                    Criado por:
+                    @if(video.user)
+                      <a
+                        href="{{ route('users.show', { id: video.user.id }) }}"
+                        class="font-bold text-purple-700 dark:text-purple-400 hover:underline"
+                      >
+                        @<span>{{ video.user.username }}</span>
+                      </a>
+                    @else
+                      <strong>Anônimo</strong>
+                    @end
+                  </span>
+                  @if(video.createdAt)
+                    <span>• {{ video.createdAt.toFormat('dd/MM/yyyy HH:mm') }}</span>
+                  @end
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('videos.show', { id: video.id }) }}" class="btn-purple text-sm">
+                  Detalhar
+                </a>
+
+                <form
+                  action="{{ route('videos.destroy', { id: video.id }) }}?_method=DELETE"
+                  method="POST"
+                  onsubmit="return confirm('Tem certeza que deseja excluir este vídeo?');"
+                >
+                  {{ csrfField() }}
+                  <button type="submit" class="btn-purple bg-red-600 hover:bg-red-700 text-sm cursor-pointer">
+                    Excluir
+                  </button>
+                </form>
+              </div>
+            </div>
+          @end
+        </div>
+      @else
+        <div class="p-12 text-center rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
+          Nenhum vídeo cadastrado no sistema.
+        </div>
+      @end
+    </div>
+  </div>
+@end

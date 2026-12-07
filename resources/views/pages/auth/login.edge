@@ -1,45 +1,63 @@
-@layouts.auth()
-  <h1 class="auth__title">Bem-vindo</h1>
-  <p class="auth__sub">Entre para continuar.</p>
-  @form({
-    route: 'session.store',
-    method: 'POST',
-    class: 'auth__form',
-    'x-data': '{ submitting: false }',
-    'x-on:submit': 'submitting = true',
-  })
-    @field.root({ name: 'email' })
-      @!field.label({ text: 'Email ou Nome de Usuário' })
-      @!input.control({
-        type: 'text',
-        autocomplete: 'username',
-        placeholder: 'seu_usuario ou nome@exemplo.com',
-      })
-      @!field.error()
-    @end
-    @field.root({ name: 'password' })
-      @!field.label({ text: 'Senha' })
-      @!input.control({
-        type: 'password',
-        autocomplete: 'current-password',
-        placeholder: '••••••••',
-      })
-      @!field.error()
-    @end
-    @!button({
-      text: 'Entrar',
-      type: 'submit',
-      block: true,
-      style: 'margin-top: 4px;',
-      'x-bind:disabled': 'submitting',
-      'x-text': "submitting ? 'Um momento…' : 'Entrar'",
-    })
-  @end
+@layouts.auth({ title: 'Entrar' })
+  <div class="flex flex-col gap-6">
+    <div>
+      <h1 class="text-3xl font-extrabold text-zinc-900 dark:text-zinc-100">Bem-vindo de volta</h1>
+      <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+        Entre na sua conta para curtir, seguir criadores e publicar vídeos.
+      </p>
+    </div>
 
-  <p class="auth__foot">
-    <span>Novo por aqui?</span>
-    @link({ route: 'new_account.create', class: 'il' })
-      Crie uma conta
+    @form({
+      route: 'session.store',
+      method: 'POST',
+      class: 'flex flex-col gap-4',
+      'x-data': '{ submitting: false }',
+      'x-on:submit': 'submitting = true',
+    })
+      @field.root({ name: 'email' })
+        @!field.label({ text: 'Email, Nome de Usuário ou Celular' })
+        @!input.control({
+          type: 'text',
+          autocomplete: 'username',
+          placeholder: 'seu_usuario ou nome@exemplo.com',
+          required: true,
+          minlength: 3,
+          maxlength: 254,
+        })
+        @!field.error()
+      @end
+
+      @field.root({ name: 'password' })
+        @!field.label({ text: 'Senha' })
+        @!input.control({
+          type: 'password',
+          autocomplete: 'current-password',
+          placeholder: '••••••••',
+          required: true,
+          minlength: 8,
+          maxlength: 32,
+        })
+        @!field.error()
+      @end
+
+      <button
+        type="submit"
+        x-bind:disabled="submitting"
+        x-text="submitting ? 'Entrando…' : 'Entrar'"
+        class="btn-purple justify-center w-full py-2.5 mt-2 cursor-pointer disabled:opacity-60"
+      >
+        Entrar
+      </button>
     @end
-  </p>
+
+    <p class="text-sm text-center text-zinc-600 dark:text-zinc-400">
+      <span>Novo por aqui?</span>
+      <a
+        href="{{ route('new_account.create') }}"
+        class="font-bold text-purple-700 dark:text-purple-400 hover:underline ml-1"
+      >
+        Crie uma conta
+      </a>
+    </p>
+  </div>
 @end

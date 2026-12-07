@@ -75,4 +75,31 @@ Alpine.data('likeButton', function (initialLiked = false, initialCount = 0) {
   }
 })
 
+Alpine.data('signupForm', function () {
+  return {
+    submitting: false,
+    password: '',
+    passwordConfirmation: '',
+    formatPhone(e) {
+      const digits = e.target.value.replace(/\D/g, '').slice(0, 11)
+      if (digits.length > 7) {
+        e.target.value = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+      } else if (digits.length > 2) {
+        e.target.value = `(${digits.slice(0, 2)}) ${digits.slice(2)}`
+      } else if (digits.length > 0) {
+        e.target.value = `(${digits}`
+      } else {
+        e.target.value = ''
+      }
+    },
+    handleSubmit(e) {
+      if (this.password !== this.passwordConfirmation) {
+        e.preventDefault()
+        return
+      }
+      this.submitting = true
+    },
+  }
+})
+
 Alpine.start()
