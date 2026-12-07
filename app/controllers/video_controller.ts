@@ -73,8 +73,13 @@ export default class VideoController {
         })
     }
 
-    async create({ view }: HttpContext) {
-        return view.render('pages/videos/create', { categories: PRODUCT_CATEGORIES })
+    async create({ request, view }: HttpContext) {
+        const productId = Number(request.input('productId')) || null
+        const preselectedProduct = productId ? await Product.find(productId) : null
+        return view.render('pages/videos/create', {
+            categories: PRODUCT_CATEGORIES,
+            preselectedProduct,
+        })
     }
 
     async store({ request, auth, response, session }: HttpContext) {

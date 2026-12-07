@@ -1,0 +1,101 @@
+@layouts.app({ title: 'Anunciar Produto - Marketplace' })
+  <div class="flex flex-col w-full max-w-3xl mx-auto p-8 sm:p-12 gap-6 overflow-y-auto h-full">
+    <a
+      href="{{ route('products.index') }}"
+      class="inline-flex items-center gap-2 text-sm font-semibold text-purple-700 dark:text-purple-400 hover:underline self-start"
+    >
+      @svg('lucide:arrow-left', { width: 16, height: 16 })
+      <span>Voltar para o Marketplace</span>
+    </a>
+
+    <div>
+      <h1 class="text-3xl font-extrabold text-black dark:text-zinc-200">Anunciar Produto</h1>
+      <p class="text-zinc-500 dark:text-zinc-400">
+        Adicione um produto ao Marketplace para vinculá-lo a vídeos de review.
+      </p>
+    </div>
+
+    <form
+      action="{{ route('products.store') }}"
+      method="POST"
+      enctype="multipart/form-data"
+      class="flex flex-col gap-5"
+    >
+      {{ csrfField() }}
+
+      <div class="flex flex-col gap-2">
+        <label for="category" class="form-label">Categoria:</label>
+        <select name="category" id="category" required class="textbox bg-white dark:bg-zinc-900">
+          <option value="">Selecione uma categoria...</option>
+          @each(cat in categories)
+            <option value="{{ cat }}">{{ cat }}</option>
+          @end
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-2">
+          <label for="brand" class="form-label">Marca:</label>
+          <input type="text" name="brand" id="brand" required placeholder="Ex: Samsung" class="textbox" />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="model" class="form-label">Modelo:</label>
+          <input type="text" name="model" id="model" required placeholder="Ex: Galaxy S24" class="textbox" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-2">
+          <label for="model_number" class="form-label">Número de Modelo (Opcional):</label>
+          <input type="text" name="model_number" id="model_number" placeholder="Ex: SM-S921B" class="textbox" />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="price" class="form-label">Preço de Referência R$ (Opcional):</label>
+          <input type="number" step="0.01" min="0" name="price" id="price" placeholder="Ex: 3999.90" class="textbox" />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="specifications" class="form-label">Especificações (Opcional):</label>
+        <textarea
+          name="specifications"
+          id="specifications"
+          rows="4"
+          placeholder="Ex: 256GB, 8GB RAM, Tela 6.2 polegadas..."
+          class="textbox"
+        ></textarea>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="image_file" class="form-label">Foto do Produto (Opcional):</label>
+        <input
+          type="file"
+          name="image_file"
+          id="image_file"
+          accept="image/*"
+          class="text-sm text-zinc-500 dark:text-zinc-400
+            file:mr-4 file:py-2.5 file:px-4
+            file:rounded-lg
+            file:font-semibold
+            file:bg-purple-100 dark:file:bg-purple-700
+            file:text-purple-700 dark:file:text-purple-300
+            hover:file:bg-purple-200 dark:hover:file:bg-purple-600
+            cursor-pointer file:cursor-pointer
+            border border-zinc-200 dark:border-zinc-700 rounded-lg p-2 bg-white dark:bg-zinc-900"
+        />
+      </div>
+
+      <label class="flex items-center gap-3 cursor-pointer select-none pt-1">
+        <input type="checkbox" name="available_in_marketplace" checked class="w-5 h-5 accent-purple-700 cursor-pointer" />
+        <span class="text-sm font-semibold">Exibir este produto no Marketplace</span>
+      </label>
+
+      <button type="submit" class="btn-purple self-start gap-2 cursor-pointer mt-2">
+        @svg('lucide:check', { width: 18, height: 18 })
+        <span>Publicar no Marketplace</span>
+      </button>
+    </form>
+  </div>
+@end
