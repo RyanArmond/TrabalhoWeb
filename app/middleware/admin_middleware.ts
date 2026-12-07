@@ -5,7 +5,7 @@ export default class AdminMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
     const user = ctx.auth.user
 
-    if(!user || user.role !== 'admin') {
+    if (!user || user.role !== 'admin') {
       ctx.session.flash('error', 'Apenas administradores podem acessar essa página')
       return ctx.response.redirect().toRoute('home')
     }

@@ -1,14 +1,23 @@
-@let(nameInitials = $props.get('initials'))
-@let(classes = [])
-@if($props.get('src'))
-  <img {{ $props.except(['initials', 'name']).merge({ class: classes }).toAttrs() }} />
-@elseif(nameInitials)
-  <span {{
-    $props
-      .except(['initials', 'name', 'src'])
-      .merge({ class: classes })
-      .toAttrs()
-  }}>
-    {{ nameInitials.toUpperCase() }}
-  </span>
+@let(user = $props.get('user'))
+@let(size = $props.get('size', 'md'))
+@let(sizes = {
+  sm: 'w-8 h-8 text-xs border',
+  md: 'w-10 h-10 text-sm border-2',
+  lg: 'w-12 h-12 text-base border-2',
+  xl: 'w-24 h-24 sm:w-28 sm:h-28 text-4xl border-4',
+})
+@let(sizeClass = sizes[size] || sizes.md)
+@let(initial = user?.username ? user.username.charAt(0) : 'U')
+@if(user?.avatarUrl)
+  <img
+    src="{{ user.avatarUrl }}"
+    alt="{{ user.username || 'Avatar' }}"
+    class="{{ sizeClass }} rounded-full object-cover border-purple-500 shadow-md shrink-0"
+  />
+@else
+  <div
+    class="{{ sizeClass }} rounded-full bg-purple-700 border-purple-400 flex items-center justify-center font-extrabold text-white uppercase shadow-md shrink-0"
+  >
+    {{ initial }}
+  </div>
 @end

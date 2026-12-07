@@ -1,62 +1,20 @@
 @layouts.app({ title: 'Adicionar Vídeo' })
+  @let(initialProduct = {
+    hasProduct: old('has_product') !== undefined ? Boolean(old('has_product')) : Boolean(preselectedProduct),
+    productId: old('product_id', preselectedProduct ? String(preselectedProduct.id) : ''),
+    modelNumber: old('product_model_number', preselectedProduct?.modelNumber || ''),
+    modelNumberFound: old('has_product') !== undefined ? false : Boolean(preselectedProduct),
+    category: old('product_category', preselectedProduct?.category || ''),
+    brand: old('product_brand', preselectedProduct?.brand || ''),
+    model: old('product_model', preselectedProduct?.model || ''),
+    specifications: old('product_specifications', preselectedProduct?.specifications || ''),
+  })
   <div
-    x-data="{
-      hasProduct: {{ preselectedProduct ? 'true' : 'false' }},
-      productId: '{{ preselectedProduct ? preselectedProduct.id : '' }}',
-      modelNumber: {{ JSON.stringify(preselectedProduct?.modelNumber || '') }},
-      modelNumberFound: {{ preselectedProduct ? 'true' : 'false' }},
-      category: {{ JSON.stringify(preselectedProduct?.category || '') }},
-      brand: {{ JSON.stringify(preselectedProduct?.brand || '') }},
-      model: {{ JSON.stringify(preselectedProduct?.model || '') }},
-      specifications: {{ JSON.stringify(preselectedProduct?.specifications || '') }},
-      suggestions: [],
-      async lookupByModelNumber() {
-        this.modelNumberFound = false
-        const code = this.modelNumber.trim()
-        if (code.length < 2) {
-          return
-        }
-        try {
-          const res = await fetch('/products/by-model-number?modelNumber=' + encodeURIComponent(code))
-          if (res.ok) {
-            const data = await res.json()
-            if (data.found && data.product) {
-              this.selectProduct(data.product)
-              this.modelNumberFound = true
-            }
-          }
-        } catch {}
-      },
-      async fetchSuggestions() {
-        this.productId = ''
-        this.modelNumberFound = false
-        if (!this.category && this.brand.trim().length < 1 && this.model.trim().length < 1) {
-          this.suggestions = []
-          return
-        }
-        const params = new URLSearchParams()
-        if (this.category) params.append('category', this.category)
-        if (this.brand.trim()) params.append('brand', this.brand.trim())
-        if (this.model.trim()) params.append('model', this.model.trim())
-        try {
-          const res = await fetch('/products/suggest?' + params.toString())
-          if (res.ok) {
-            this.suggestions = await res.json()
-          }
-        } catch {
-          this.suggestions = []
-        }
-      },
-      selectProduct(item) {
-        this.productId = item.id
-        this.modelNumber = item.modelNumber || this.modelNumber
-        this.category = item.category
-        this.brand = item.brand
-        this.model = item.model
-        this.specifications = item.specifications || ''
-        this.suggestions = []
-      }
-    }"
+    x-data="videoProductForm(
+      '{{ route('products.suggest') }}',
+      '{{ route('products.by_model_number') }}'
+    )"
+    data-initial="{{ JSON.stringify(initialProduct) }}"
     class="flex flex-col w-full max-w-3xl mx-auto p-12 gap-6 overflow-y-auto h-full"
   >
     <a
@@ -88,9 +46,15 @@
           name="title"
           id="title"
           placeholder="Ex: Review do Galaxy S24"
+          value="{{ old('title', '') }}"
           required
           class="textbox"
         />
+        @inputError('title')
+          @each(message in $messages)
+            <p class="text-xs font-semibold text-red-600 dark:text-red-400">{{ message }}</p>
+          @end
+        @end
       </div>
 
       <div class="flex flex-col gap-2">
@@ -101,7 +65,12 @@
           rows="4"
           placeholder="Descreva os detalhes do vídeo..."
           class="textbox"
-        ></textarea>
+        >{{ old('description', '') }}</textarea>
+        @inputError('description')
+          @each(message in $messages)
+            <p class="text-xs font-semibold text-red-600 dark:text-red-400">{{ message }}</p>
+          @end
+        @end
       </div>
 
       <div class="flex flex-col gap-2">
@@ -122,6 +91,11 @@
             cursor-pointer file:cursor-pointer
             border border-zinc-200 dark:border-zinc-700 rounded-lg p-2 bg-white dark:bg-zinc-900"
         />
+        @inputError('video_file')
+          @each(message in $messages)
+            <p class="text-xs font-semibold text-red-600 dark:text-red-400">{{ message }}</p>
+          @end
+        @end
       </div>
 
       <div class="border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 bg-white dark:bg-zinc-900 flex flex-col gap-5">
@@ -140,7 +114,7 @@
           </div>
         </label>
 
-        <div x-show="hasProduct" style="display: none;" class="flex flex-col gap-4 border-t border-zinc-200 dark:border-zinc-800 pt-4">
+        <div x-show="hasProduct" x-cloak class="flex flex-col gap-4 border-t border-zinc-200 dark:border-zinc-800 pt-4">
           <input type="hidden" name="product_id" x-model="productId" />
 
           <div class="flex flex-col gap-2">
@@ -158,7 +132,7 @@
             />
             <p
               x-show="modelNumberFound"
-              style="display: none;"
+              x-cloak
               class="text-xs font-semibold text-green-600 dark:text-green-400"
             >
               Produto encontrado pelo número de modelo! Campos preenchidos automaticamente.
@@ -180,6 +154,11 @@
                 <option value="{{ cat }}">{{ cat }}</option>
               @end
             </select>
+            @inputError('product_category')
+              @each(message in $messages)
+                <p class="text-xs font-semibold text-red-600 dark:text-red-400">{{ message }}</p>
+              @end
+            @end
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -196,6 +175,11 @@
                 autocomplete="off"
                 class="textbox"
               />
+              @inputError('product_brand')
+                @each(message in $messages)
+                  <p class="text-xs font-semibold text-red-600 dark:text-red-400">{{ message }}</p>
+                @end
+              @end
             </div>
 
             <div class="flex flex-col gap-2">
@@ -211,12 +195,17 @@
                 autocomplete="off"
                 class="textbox"
               />
+              @inputError('product_model')
+                @each(message in $messages)
+                  <p class="text-xs font-semibold text-red-600 dark:text-red-400">{{ message }}</p>
+                @end
+              @end
             </div>
           </div>
 
           <div
             x-show="suggestions.length > 0"
-            style="display: none;"
+            x-cloak
             class="flex flex-col gap-2 p-3 rounded-lg bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800"
           >
             <p class="text-xs font-bold text-purple-700 dark:text-purple-300">

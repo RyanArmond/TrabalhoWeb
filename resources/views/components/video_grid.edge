@@ -1,0 +1,24 @@
+@let(videos = $props.get('videos', []))
+
+<div class="columns-2 sm:columns-3 lg:columns-4 gap-4 space-y-4">
+  @each(video in videos)
+    @if(video.url)
+      <a
+        href="{{ route('home') }}?video={{ video.id }}"
+        title="{{ video.title }}"
+        class="block break-inside-avoid rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-transform duration-300 hover:scale-[1.02] cursor-pointer"
+      >
+        <video
+          src="{{ video.url }}"
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          onmouseenter="this.play()"
+          onmouseleave="this.pause(); this.currentTime = 0;"
+          class="w-full h-auto block"
+        ></video>
+      </a>
+    @end
+  @end
+</div>

@@ -30,25 +30,11 @@
         <span class="font-bold text-[26px]">EM BREVE</span>
       </a>
       <div
-        x-data="{
-          searchType: '{{ request.input('type') === 'product' ? 'product' : 'video' }}',
-          suggestions: [],
-          async fetchProductSuggestions(value) {
-            if (this.searchType !== 'product' || value.trim().length < 1) {
-              this.suggestions = []
-              return
-            }
-            try {
-              const params = new URLSearchParams({ q: value.trim() })
-              const res = await fetch('/products/suggest?' + params.toString())
-              if (res.ok) {
-                this.suggestions = await res.json()
-              }
-            } catch {
-              this.suggestions = []
-            }
-          }
-        }"
+        x-data="productSearch(
+          '{{ request.input('type') === 'product' ? 'product' : 'video' }}',
+          '{{ route('products.suggest') }}',
+          '{{ route('videos.index') }}'
+        )"
         @click.outside="suggestions = []"
         class="relative flex-1 max-w-xl mx-auto"
       >
@@ -68,7 +54,11 @@
           </select>
 
           @if(request.input('category'))
-            <input type="hidden" name="category" value="{{ request.input('category') }}" />
+            <input type="hidden" 
+                   name="category" 
+                   value="{{ request.input('category') }}" 
+                   :disabled="searchType !== 'product'"
+            />
           @end
 
           <input
@@ -97,12 +87,12 @@
 
         <div
           x-show="searchType === 'product' && suggestions.length > 0"
-          style="display: none;"
+          x-cloak
           class="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-xl z-50 overflow-hidden p-2 flex flex-col gap-1"
         >
           <template x-for="item in suggestions" :key="item.id">
             <a
-              :href="'/videos?type=product&productId=' + item.id"
+              :href="videosUrl + '?type=product&productId=' + item.id"
               class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-purple-50 dark:hover:bg-purple-900/40 transition"
             >
               <div class="min-w-0">
@@ -117,7 +107,7 @@
       {{-- Direita do Cabeçalho --}}
       <div class="flex gap-2 shrink-0">
         @!themeToggle()
-        @if(auth.isAuthenticated)
+        @if(auth?.isAuthenticated)
           @form({ route: 'session.destroy', method: 'POST' })
             <button type="submit" class="btn btn--secondary btn--sm hover:text-red-600">
               @svg('lucide:log-out', { width: 15, height: 15 })
@@ -171,6 +161,7 @@
               })
               <span x-show="sidebarOpen" class="truncate font-bold">Explorar</span>
             </a>
+            {{-- Link Marketplace --}}
             <a
               href="{{ route('products.index') }}"
               class="flex items-center gap-3 p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-purple-700 dark:hover:text-purple-500"
@@ -182,21 +173,24 @@
               })
               <span x-show="sidebarOpen" class="truncate font-bold">Marketplace</span>
             </a>
-            <a
-              href="{{ route('users.profile') }}"
-              class="flex items-center gap-3 p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-purple-700 dark:hover:text-purple-500"
-            >
-              @svg('lucide:circle-user', {
-                width: iconSize,
-                height: iconSize,
-                class: 'shrink-0',
-              })
-              <span x-show="sidebarOpen" class="truncate font-bold">Meu Perfil</span>
-            </a>
+            {{-- Link Meu Perfil --}}
+            @if(auth?.isAuthenticated)
+              <a
+                href="{{ route('users.profile') }}"
+                class="flex items-center gap-3 p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-purple-700 dark:hover:text-purple-500"
+              >
+                @svg('lucide:circle-user', {
+                  width: iconSize,
+                  height: iconSize,
+                  class: 'shrink-0',
+                })
+                <span x-show="sidebarOpen" class="truncate font-bold">Meu Perfil</span>
+              </a>
+            @end
           </nav>
         </div>
         {{-- Navbar Business Object --}}
-        @if(auth.user?.role === 'admin')
+        @if(auth?.user?.role === 'admin')
           <div class="flex flex-col gap-1">
             <h3 x-text="sidebarOpen ? 'Business Object' : '(BO)'" class="font-bold"></h3>
             <nav class="flex flex-col gap-2 border rounded-md">

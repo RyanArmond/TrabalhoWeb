@@ -8,16 +8,25 @@ export default class extends BaseSchema {
       table.increments('id').notNullable()
       table.string('title').notNullable()
       table.text('description').nullable()
-      table.string('url').nullable()
+      table.string('url').notNullable()
       table
         .integer('user_id')
         .unsigned()
         .references('id')
         .inTable('users')
         .onDelete('CASCADE')
-        .nullable()
+        .notNullable()
         .index()
 
+      table
+        .integer('product_id')
+        .unsigned()
+        .references('id')
+        .inTable('products')
+        .onDelete('SET NULL')
+        .nullable()
+        .index()
+        
       table.timestamp('created_at').notNullable().index()
       table.timestamp('updated_at').nullable()
     })

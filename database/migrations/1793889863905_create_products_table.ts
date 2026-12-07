@@ -9,6 +9,7 @@ export default class extends BaseSchema {
       table.string('category').notNullable().index()
       table.string('brand').notNullable().index()
       table.string('model').notNullable().index()
+      table.string('model_number').nullable().index()
       table.text('specifications').nullable()
 
       table.timestamp('created_at').notNullable()
