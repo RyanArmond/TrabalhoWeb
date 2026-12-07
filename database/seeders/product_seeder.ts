@@ -1,0 +1,208 @@
+import { BaseSeeder } from '@adonisjs/lucid/seeders'
+import Product from '#models/product'
+
+export const INITIAL_PRODUCTS = [
+  {
+    category: 'Tecnologia',
+    brand: 'Samsung',
+    model: 'Galaxy S24',
+    modelNumber: 'SM-S921B',
+    price: 3999.9,
+    specifications: 'Tela AMOLED 6.2", 256GB, 8GB RAM, Câmera Tripla 50MP, 5G',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Tecnologia',
+    brand: 'Samsung',
+    model: 'Galaxy S24 Plus',
+    modelNumber: 'SM-S926B',
+    price: 4999.9,
+    specifications: 'Tela QHD+ 6.7", 512GB, 12GB RAM, Bateria 4900mAh, 5G',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Tecnologia',
+    brand: 'Samsung',
+    model: 'Galaxy S25',
+    modelNumber: 'SM-S931B',
+    price: 5499.9,
+    specifications: 'Snapdragon 8 Elite, 256GB, 12GB RAM, Galaxy AI, 5G',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Tecnologia',
+    brand: 'Apple',
+    model: 'iPhone 15',
+    modelNumber: 'A3090',
+    price: 4799.0,
+    specifications: 'Tela Super Retina XDR 6.1", Chip A16 Bionic, 128GB, USB-C',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Tecnologia',
+    brand: 'Apple',
+    model: 'AirPods 3',
+    modelNumber: 'A2564',
+    price: 1299.0,
+    specifications: 'Áudio Espacial, Estojo MagSafe, Resistente a suor e água IPX4',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Tecnologia',
+    brand: 'Sony',
+    model: 'WH-1000XM5',
+    modelNumber: 'WH1000XM5',
+    price: 2199.0,
+    specifications: 'Cancelamento de Ruído Ativo, Bateria 30h, Bluetooth Multiponto',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Beleza',
+    brand: 'La Roche-Posay',
+    model: 'Effaclar Duo+',
+    modelNumber: 'LRP-EFF40',
+    price: 159.9,
+    specifications: 'Gel-creme corretor antiacne 40ml, reduz marcas e oleosidade',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Beleza',
+    brand: 'Dyson',
+    model: 'Airwrap Multi-Styler',
+    modelNumber: 'DYS-HS05',
+    price: 3899.0,
+    specifications: 'Modelador e secador com efeito Coanda, sem calor extremo',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Beleza',
+    brand: 'Rare Beauty',
+    model: 'Soft Pinch Liquid Blush',
+    modelNumber: 'RB-SPB75',
+    price: 179.0,
+    specifications: 'Blush líquido de alta pigmentação e longa duração, 7.5ml',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Moda',
+    brand: 'Nike',
+    model: 'Air Force 1 07',
+    modelNumber: 'CW2288-111',
+    price: 799.99,
+    specifications: 'Couro legítimo branco, amortecimento Nike Air, solado em borracha',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Moda',
+    brand: 'Adidas',
+    model: 'Samba OG',
+    modelNumber: 'B75806',
+    price: 699.99,
+    specifications: 'Cabedal em couro com detalhes em camurça e solado de borracha natural',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Moda',
+    brand: 'The North Face',
+    model: 'Jaqueta Nuptse 1996',
+    modelNumber: 'NF0A3C8D',
+    price: 1899.0,
+    specifications: 'Isolamento em pluma de ganso 700, acabamento repelente à água',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Cozinha',
+    brand: 'Philips Walita',
+    model: 'Airfryer Essential XL',
+    modelNumber: 'RI9270',
+    price: 649.9,
+    specifications: 'Capacidade 6.2L, Tecnologia Rapid Air, Painel Digital 2000W',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Cozinha',
+    brand: 'Nespresso',
+    model: 'Vertuo Pop',
+    modelNumber: 'GCV2-BR',
+    price: 599.0,
+    specifications: 'Extração por centrifugação, 4 tamanhos de xícara, aquecimento em 30s',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Cozinha',
+    brand: 'Stanley',
+    model: 'Quencher H2.0 1.18L',
+    modelNumber: 'STN-Q118',
+    price: 349.0,
+    specifications: 'Aço inox 18/8 com isolamento a vácuo, conserva gelado por 11h',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Decorações',
+    brand: 'Philips Hue',
+    model: 'Fita LED Lightstrip Plus 2m',
+    modelNumber: 'HUE-LS2M',
+    price: 499.9,
+    specifications: '16 milhões de cores, compatível com Alexa e Google Home, Bluetooth/Zigbee',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Decorações',
+    brand: 'Xiaomi',
+    model: 'Mi Desk Lamp 1S',
+    modelNumber: 'MJTD01SYL',
+    price: 279.0,
+    specifications: 'Luminária de mesa LED regulável, controle por app Mi Home e Apple HomeKit',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Brinquedos e Jogos',
+    brand: 'Nintendo',
+    model: 'Switch OLED',
+    modelNumber: 'HEG-001',
+    price: 2149.0,
+    specifications: 'Tela OLED 7", 64GB armazenamento interno, Dock com porta LAN',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Brinquedos e Jogos',
+    brand: 'LEGO',
+    model: 'Technic Porsche 911 RSR',
+    modelNumber: 'LEGO-42096',
+    price: 1199.9,
+    specifications: '1580 peças, motor boxer de 6 cilindros móvel e suspensão independente',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Ferramentas',
+    brand: 'Bosch',
+    model: 'Parafusadeira GSR 120-LI',
+    modelNumber: '06019G80E0',
+    price: 529.0,
+    specifications: '12V, 2 baterias de lítio 2.0Ah, torque 30Nm, maleta inclusa',
+    availableInMarketplace: true,
+  },
+  {
+    category: 'Ferramentas',
+    brand: 'Makita',
+    model: 'Serra Mármore 4100NH3Z',
+    modelNumber: '4100NH3Z',
+    price: 489.9,
+    specifications: 'Potência 1300W, disco 110mm, 13.000 RPM, dupla isolação',
+    availableInMarketplace: true,
+  },
+]
+
+export default class ProductSeeder extends BaseSeeder {
+  async run() {
+    for (const item of INITIAL_PRODUCTS) {
+      const exists = await Product.query()
+        .whereRaw('LOWER(model_number) = ?', [item.modelNumber.toLowerCase()])
+        .first()
+
+      if (!exists) {
+        await Product.create(item)
+      }
+    }
+  }
+}

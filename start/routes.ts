@@ -4,6 +4,20 @@ import router from '@adonisjs/core/services/router'
 
 router.get('/', [controllers.Videos, 'feed']).as('home')
 
+// Marketplace
+router
+  .group(() => {
+    router.get('/', [controllers.Products, 'index']).as('products.index')
+    router.get('/create', [controllers.Products, 'create']).use(middleware.auth()).as('products.create')
+    router.post('/', [controllers.Products, 'store']).use(middleware.auth()).as('products.store')
+    router.get('/:id', [controllers.Products, 'show']).as('products.show')
+    router
+      .delete('/:id', [controllers.Products, 'destroy'])
+      .use([middleware.auth(), middleware.admin()])
+      .as('products.destroy')
+  })
+  .prefix('/marketplace')
+
 // Produtos (API interna para autocomplete)
 router
   .group(() => {

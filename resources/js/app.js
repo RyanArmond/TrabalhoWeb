@@ -121,6 +121,7 @@ Alpine.data(
           this.hasProduct = Boolean(initial.hasProduct)
           this.productId = initial.productId || ''
           this.modelNumber = initial.modelNumber || ''
+          this.modelNumberFound = Boolean(initial.modelNumberFound)
           this.category = initial.category || ''
           this.brand = initial.brand || ''
           this.model = initial.model || ''

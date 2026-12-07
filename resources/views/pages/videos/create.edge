@@ -1,12 +1,13 @@
 @layouts.app({ title: 'Adicionar Vídeo' })
   @let(initialProduct = {
-    hasProduct: Boolean(old('has_product')),
-    productId: old('product_id', ''),
-    modelNumber: old('product_model_number', ''),
-    category: old('product_category', ''),
-    brand: old('product_brand', ''),
-    model: old('product_model', ''),
-    specifications: old('product_specifications', ''),
+    hasProduct: old('has_product') !== undefined ? Boolean(old('has_product')) : Boolean(preselectedProduct),
+    productId: old('product_id', preselectedProduct ? String(preselectedProduct.id) : ''),
+    modelNumber: old('product_model_number', preselectedProduct?.modelNumber || ''),
+    modelNumberFound: old('has_product') !== undefined ? false : Boolean(preselectedProduct),
+    category: old('product_category', preselectedProduct?.category || ''),
+    brand: old('product_brand', preselectedProduct?.brand || ''),
+    model: old('product_model', preselectedProduct?.model || ''),
+    specifications: old('product_specifications', preselectedProduct?.specifications || ''),
   })
   <div
     x-data="videoProductForm(
