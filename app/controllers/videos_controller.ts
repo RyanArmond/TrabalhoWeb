@@ -18,6 +18,7 @@ export default class VideosController {
       .preload('user')
       .preload('product')
       .preload('likedBy', (query) => query.select('users.id'))
+      .withCount('comments', (query) => query.as('commentsCount'))
       .orderBy('createdAt', 'desc')
 
     if (selectedId) {

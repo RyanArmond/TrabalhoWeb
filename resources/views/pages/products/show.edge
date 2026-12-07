@@ -8,7 +8,9 @@
       <span>Voltar para o Marketplace</span>
     </a>
 
-    <div class="flex flex-col sm:flex-row gap-6 bg-white dark:bg-zinc-900 p-6 sm:p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+    <div
+      class="flex flex-col sm:flex-row gap-6 bg-white dark:bg-zinc-900 p-6 sm:p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm"
+    >
       @if(product.imageUrl)
         <img
           src="{{ product.imageUrl }}"
@@ -19,27 +21,32 @@
 
       <div class="flex-1 flex flex-col gap-3">
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-          <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300 uppercase">
+          <span
+            class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300 uppercase"
+          >
             {{ product.category }}
           </span>
           @if(product.availableInMarketplace)
-            <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400">
+            <span
+              class="px-3 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
+            >
               Pronto para Marketplace
             </span>
           @end
         </div>
 
         <h1 class="text-3xl font-extrabold text-zinc-900 dark:text-zinc-100">
-          {{ product.brand }} — {{ product.model }}
+          {{ product.brand }}
+          —
+          {{ product.model }}
         </h1>
-
         @if(product.modelNumber)
           <p class="text-sm font-mono text-zinc-500">Número de Modelo: {{ product.modelNumber }}</p>
         @end
-
         @if(product.price !== null && product.price !== undefined)
           <p class="text-2xl font-black text-purple-700 dark:text-purple-400">
-            R$ {{ Number(product.price).toFixed(2).replace('.', ',') }}
+            R$
+            {{ Number(product.price).toFixed(2).replace('.', ',') }}
           </p>
         @end
 
@@ -48,16 +55,21 @@
         </p>
 
         <div class="flex flex-wrap items-center gap-3 pt-2">
-          <a href="{{ route('videos.create') }}?productId={{ product.id }}" class="btn-purple gap-2">
+          <a
+            href="{{ route('videos.create') }}?productId={{ product.id }}"
+            class="btn-purple gap-2"
+          >
             @svg('lucide:video', { width: 18, height: 18 })
             <span>Vincular Novo Vídeo</span>
           </a>
 
-          <a href="{{ route('videos.index') }}?type=product&productId={{ product.id }}" class="btn-purple gap-2">
+          <a
+            href="{{ route('videos.index') }}?type=product&productId={{ product.id }}"
+            class="btn-purple gap-2"
+          >
             @svg('lucide:compass', { width: 18, height: 18 })
             <span>Ver no Explorar</span>
           </a>
-
           @if(auth.user?.role === 'admin')
             <form
               action="{{ route('products.destroy', { id: product.id }) }}?_method=DELETE"
@@ -78,7 +90,6 @@
       <h2 class="text-lg font-extrabold border-b border-zinc-300 dark:border-zinc-800 pb-3">
         Vídeos vinculados a este produto ({{ product.videos ? product.videos.length : 0 }})
       </h2>
-
       @if(product.videos && product.videos.length > 0)
         <div class="columns-2 sm:columns-3 lg:columns-4 gap-4 space-y-4">
           @each(video in product.videos)
@@ -101,7 +112,9 @@
           @end
         </div>
       @else
-        <div class="p-10 text-center rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 text-zinc-500">
+        <div
+          class="p-10 text-center rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 text-zinc-500"
+        >
           Nenhum vídeo vinculado a este produto ainda.
         </div>
       @end

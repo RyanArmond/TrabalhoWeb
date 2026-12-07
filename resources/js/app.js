@@ -206,13 +206,32 @@ Alpine.data(
 Alpine.data('videoFeed', function () {
   return {
     observer: null,
+    csrf: '',
+    panelOpen: false,
+    activeVideoId: null,
+    activeVideo: null,
+    comments: [],
+    counts: {},
+    loadingComments: false,
+    newComment: '',
+    submittingComment: false,
+    commentError: '',
+
     init() {
+      this.csrf = this.$el.dataset.csrf || ''
+
       const videos = this.$el.querySelectorAll('.feed-video')
       this.observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting && !entry.target.paused) {
               entry.target.pause()
+            }
+            if (entry.isIntersecting && this.panelOpen) {
+              const videoId = Number(entry.target.dataset.videoId)
+              if (videoId && videoId !== this.activeVideoId) {
+                this.loadComments(videoId)
+              }
             }
           })
         },
@@ -222,6 +241,101 @@ Alpine.data('videoFeed', function () {
     },
     destroy() {
       this.observer?.disconnect()
+    },
+
+    getCount(videoId, initialCount) {
+      return this.counts[videoId] !== undefined ? this.counts[videoId] : initialCount
+    },
+
+    toggleComments(videoId) {
+      if (this.panelOpen && this.activeVideoId === videoId) {
+        this.closeComments()
+        return
+      }
+      this.panelOpen = true
+      this.loadComments(videoId)
+    },
+
+    closeComments() {
+      this.panelOpen = false
+      this.activeVideoId = null
+      this.commentError = ''
+    },
+
+    async loadComments(videoId) {
+      this.activeVideoId = videoId
+      this.loadingComments = true
+      this.commentError = ''
+
+      try {
+        const res = await fetch(`/videos/${videoId}/comments`, {
+          headers: { Accept: 'application/json' },
+        })
+        if (res.ok) {
+          const data = await res.json()
+          this.activeVideo = data.video
+          this.comments = data.comments
+          this.counts[videoId] = data.comments.length
+        }
+      } catch {
+        this.commentError = 'Não foi possível carregar os comentários.'
+      } finally {
+        this.loadingComments = false
+      }
+    },
+
+    async submitComment() {
+      const body = this.newComment.trim()
+      if (!body || !this.activeVideoId || this.submittingComment) return
+
+      this.submittingComment = true
+      this.commentError = ''
+
+      try {
+        const res = await fetch(`/videos/${this.activeVideoId}/comments`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': this.csrf,
+          },
+          body: JSON.stringify({ body }),
+        })
+
+        if (res.ok) {
+          const data = await res.json()
+          this.comments.unshift(data.comment)
+          this.counts[this.activeVideoId] = data.commentsCount
+          this.newComment = ''
+        } else {
+          const err = await res.json().catch(() => ({}))
+          this.commentError = err?.errors?.[0]?.message || 'Erro ao enviar comentário.'
+        }
+      } catch {
+        this.commentError = 'Erro de conexão ao enviar comentário.'
+      } finally {
+        this.submittingComment = false
+      }
+    },
+
+    async deleteComment(commentId) {
+      if (!confirm('Deseja excluir este comentário?')) return
+
+      try {
+        const res = await fetch(`/comments/${commentId}`, {
+          method: 'DELETE',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': this.csrf,
+          },
+        })
+
+        if (res.ok) {
+          const data = await res.json()
+          this.comments = this.comments.filter((c) => c.id !== commentId)
+          this.counts[data.videoId] = data.commentsCount
+        }
+      } catch {}
     },
   }
 })

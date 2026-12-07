@@ -8,7 +8,10 @@ router.get('/', [controllers.Videos, 'feed']).as('home')
 router
   .group(() => {
     router.get('/', [controllers.Products, 'index']).as('products.index')
-    router.get('/create', [controllers.Products, 'create']).use(middleware.auth()).as('products.create')
+    router
+      .get('/create', [controllers.Products, 'create'])
+      .use(middleware.auth())
+      .as('products.create')
     router.post('/', [controllers.Products, 'store']).use(middleware.auth()).as('products.store')
     router.get('/:id', [controllers.Products, 'show']).as('products.show')
     router
@@ -85,9 +88,18 @@ router
       .post('/:id/like', [controllers.Videos, 'toggleLike'])
       .use(middleware.auth())
       .as('videos.like')
+    router.get('/:id/comments', [controllers.Comments, 'index']).as('videos.comments.index')
+    router
+      .post('/:id/comments', [controllers.Comments, 'store'])
+      .use(middleware.auth())
+      .as('videos.comments.store')
     router
       .delete('/:id', [controllers.Videos, 'destroy'])
       .use(middleware.auth())
       .as('videos.destroy')
   })
   .prefix('/videos')
+router
+  .delete('/comments/:id', [controllers.Comments, 'destroy'])
+  .use(middleware.auth())
+  .as('comments.destroy')
