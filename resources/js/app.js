@@ -208,6 +208,7 @@ Alpine.data('videoFeed', function () {
     observer: null,
     csrf: '',
     panelOpen: false,
+    descExpanded: false,
     activeVideoId: null,
     activeVideo: null,
     comments: [],
@@ -224,14 +225,18 @@ Alpine.data('videoFeed', function () {
       this.observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (!entry.isIntersecting && !entry.target.paused) {
-              entry.target.pause()
-            }
-            if (entry.isIntersecting && this.panelOpen) {
-              const videoId = Number(entry.target.dataset.videoId)
-              if (videoId && videoId !== this.activeVideoId) {
-                this.loadComments(videoId)
+            const video = entry.target
+
+            if (entry.isIntersecting) {
+              this.playVideo(video)
+              if (this.panelOpen) {
+                const videoId = Number(video.dataset.videoId)
+                if (videoId && videoId !== this.activeVideoId) {
+                  this.loadComments(videoId)
+                }
               }
+            } else if (!video.paused) {
+              video.pause()
             }
           })
         },
@@ -239,8 +244,19 @@ Alpine.data('videoFeed', function () {
       )
       videos.forEach((video) => this.observer.observe(video))
     },
+
     destroy() {
       this.observer?.disconnect()
+    },
+
+    playVideo(video) {
+      const playPromise = video.play()
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          video.muted = true
+          video.play().catch(() => {})
+        })
+      }
     },
 
     getCount(videoId, initialCount) {
@@ -257,12 +273,14 @@ Alpine.data('videoFeed', function () {
     },
 
     closeComments() {
+      this.descExpanded = false
       this.panelOpen = false
       this.activeVideoId = null
       this.commentError = ''
     },
 
     async loadComments(videoId) {
+      this.descExpanded = false
       this.activeVideoId = videoId
       this.loadingComments = true
       this.commentError = ''
@@ -336,6 +354,75 @@ Alpine.data('videoFeed', function () {
           this.counts[data.videoId] = data.commentsCount
         }
       } catch {}
+    },
+
+    hasLongDescription() {
+      const desc = this.activeVideo?.description || ''
+      return desc.length > 120 || desc.split('\n').length > 3
+    },
+  }
+})
+
+Alpine.data('videoPlayer', function () {
+  return {
+    paused: true,
+    muted: false,
+    progress: 0,
+    currentTime: '0:00',
+    duration: '0:00',
+
+    init() {
+      const video = this.$refs.video
+      if (!video) return
+      this.paused = video.paused
+      this.muted = video.muted
+    },
+
+    togglePlay() {
+      const video = this.$refs.video
+      if (!video) return
+      if (video.paused) {
+        video.play().catch(() => {})
+      } else {
+        video.pause()
+      }
+    },
+
+    toggleMute() {
+      const video = this.$refs.video
+      if (!video) return
+      video.muted = !video.muted
+    },
+
+    onTimeUpdate() {
+      const video = this.$refs.video
+      if (!video || !Number.isFinite(video.duration) || !video.duration) return
+      this.progress = (video.currentTime / video.duration) * 100
+      this.currentTime = this.formatTime(video.currentTime)
+      this.duration = this.formatTime(video.duration)
+    },
+
+    onLoadedMetadata() {
+      const video = this.$refs.video
+      if (!video || !Number.isFinite(video.duration) || !video.duration) return
+      this.duration = this.formatTime(video.duration)
+    },
+
+    seek(event) {
+      const video = this.$refs.video
+      const bar = this.$refs.progressBar
+      if (!video || !bar || !Number.isFinite(video.duration) || !video.duration) return
+      const rect = bar.getBoundingClientRect()
+      const percent = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
+      video.currentTime = percent * video.duration
+      this.progress = percent * 100
+      this.currentTime = this.formatTime(video.currentTime)
+    },
+
+    formatTime(seconds) {
+      const mins = Math.floor(seconds / 60)
+      const secs = Math.floor(seconds % 60)
+      return `${mins}:${secs.toString().padStart(2, '0')}`
     },
   }
 })

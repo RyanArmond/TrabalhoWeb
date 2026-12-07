@@ -6,7 +6,6 @@
         Cadastre-se gratuitamente para explorar produtos e compartilhar vídeos.
       </p>
     </div>
-
     @form({
       route: 'new_account.store',
       method: 'POST',
@@ -23,11 +22,11 @@
           minlength: 3,
           maxlength: 30,
           pattern: '[a-zA-Z0-9_.]+',
-          title: 'Use apenas letras, números, ponto ou underline (3 a 30 caracteres).',
+          title:
+            'Use apenas letras, números, ponto ou underline (3 a 30 caracteres).',
         })
         @!field.error()
       @end
-
       @field.root({ name: 'email' })
         @!field.label({ text: 'Email' })
         @!input.control({
@@ -50,7 +49,6 @@
           })
           @!field.error()
         @end
-
         @field.root({ name: 'phoneNumber' })
           @!field.label({ text: 'Celular' })
           @!input.control({
@@ -78,7 +76,6 @@
           })
           @!field.error()
         @end
-
         @field.root({ name: 'passwordConfirmation' })
           @!field.label({ text: 'Confirmar senha' })
           @!input.control({

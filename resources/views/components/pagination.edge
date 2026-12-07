@@ -1,0 +1,88 @@
+@let(paginator = $props.get('paginator'))
+
+@if(paginator && paginator.hasPages)
+  @let(start = Math.max(1, paginator.currentPage - 2))
+  @let(end = Math.min(paginator.lastPage, paginator.currentPage + 2))
+  <nav
+    aria-label="Paginação"
+    class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-zinc-200 dark:border-zinc-800"
+  >
+    <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+      Página <strong class="text-zinc-900 dark:text-zinc-100">{{ paginator.currentPage }}</strong>
+      de <strong class="text-zinc-900 dark:text-zinc-100">{{ paginator.lastPage }}</strong>
+      <span>• {{ paginator.total }} itens no total</span>
+    </p>
+
+    <div class="flex items-center gap-1.5">
+      @if(paginator.getPreviousPageUrl())
+        <a
+          href="{{ paginator.getPreviousPageUrl() }}"
+          class="px-3 py-1.5 rounded-lg text-sm font-semibold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-purple-600 hover:text-purple-700 dark:hover:text-purple-400 transition"
+        >
+          ← Anterior
+        </a>
+      @else
+        <span
+          class="px-3 py-1.5 rounded-lg text-sm font-semibold border border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-600 cursor-not-allowed"
+        >
+          ← Anterior
+        </span>
+      @end
+
+      {{-- Primeira página + "..." se a janela não começar no 1 --}}
+      @if(start > 1)
+        <a
+          href="{{ paginator.getUrl(1) }}"
+          class="min-w-9 text-center px-3 py-1.5 rounded-lg text-sm font-bold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-purple-600 transition"
+        >
+          1
+        </a>
+        @if(start > 2)
+          <span class="px-1 text-zinc-400">...</span>
+        @end
+      @end
+
+      {{-- Janela de páginas ao redor da página atual --}}
+      @each(anchor in paginator.getUrlsForRange(start, end))
+        <a
+          href="{{ anchor.url }}"
+          class="min-w-9 text-center px-3 py-1.5 rounded-lg text-sm font-bold border transition {{
+            anchor.isActive
+              ? 'bg-purple-700 text-white border-purple-700'
+              : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-purple-600'
+          }}"
+        >
+          {{ anchor.page }}
+        </a>
+      @end
+
+      {{-- "..." + última página se a janela não chegar até o fim --}}
+      @if(end < paginator.lastPage)
+        @if(end < paginator.lastPage - 1)
+          <span class="px-1 text-zinc-400">...</span>
+        @end
+        <a
+          href="{{ paginator.getUrl(paginator.lastPage) }}"
+          class="min-w-9 text-center px-3 py-1.5 rounded-lg text-sm font-bold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-purple-600 transition"
+        >
+          {{ paginator.lastPage }}
+        </a>
+      @end
+
+      @if(paginator.getNextPageUrl())
+        <a
+          href="{{ paginator.getNextPageUrl() }}"
+          class="px-3 py-1.5 rounded-lg text-sm font-semibold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-purple-600 hover:text-purple-700 dark:hover:text-purple-400 transition"
+        >
+          Próxima →
+        </a>
+      @else
+        <span
+          class="px-3 py-1.5 rounded-lg text-sm font-semibold border border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-600 cursor-not-allowed"
+        >
+          Próxima →
+        </span>
+      @end
+    </div>
+  </nav>
+@end
