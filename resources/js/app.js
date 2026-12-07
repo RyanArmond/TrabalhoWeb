@@ -200,7 +200,6 @@ Alpine.data('videoFeed', function () {
             if (!entry.isIntersecting && !entry.target.paused) {
               entry.target.pause()
             }
-
             if (entry.isIntersecting && this.panelOpen) {
               const videoId = Number(entry.target.dataset.videoId)
               if (videoId && videoId !== this.activeVideoId) {
@@ -213,7 +212,6 @@ Alpine.data('videoFeed', function () {
       )
       videos.forEach((video) => this.observer.observe(video))
     },
-
     destroy() {
       this.observer?.disconnect()
     },

@@ -26,7 +26,7 @@ export default class extends BaseSchema {
         .onDelete('SET NULL')
         .nullable()
         .index()
-
+        
       table.timestamp('created_at').notNullable().index()
       table.timestamp('updated_at').nullable()
     })

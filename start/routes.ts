@@ -93,7 +93,6 @@ router
       .as('videos.destroy')
   })
   .prefix('/videos')
-
 router
   .delete('/comments/:id', [controllers.Comments, 'destroy'])
   .use(middleware.auth())
