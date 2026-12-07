@@ -2,7 +2,7 @@ import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 
-const VideoController = () => import('#controllers/video_controller')
+const VideoController = () => import('#controllers/videos_controller')
 const ProductsController = () => import('#controllers/products_controller')
 
 router.get('/', [VideoController, 'feed']).as('home')
